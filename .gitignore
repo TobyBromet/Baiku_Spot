@@ -9,6 +9,7 @@
 
 # Ignore all environment files.
 /.env*
+scraper/.venv/
 
 # Ignore all logfiles and tempfiles.
 /log/*
