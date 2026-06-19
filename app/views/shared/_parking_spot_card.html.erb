@@ -7,6 +7,18 @@
     <%= parking_spot.address %>
   </p>
 
+  <p class="mt-1 text-sm text-gray-600">
+    <span class="font-semibold">Parking:</span> <%= parking_spot.supports_over_125cc %>
+  </p>
+
+  <p class="mt-1 text-sm text-gray-600">
+    <span class="font-semibold">Reservation:</span> <%= parking_spot.supports_over_125cc %>
+  </p>
+
+  <p class="mt-1 text-sm text-gray-600">
+    <span class="font-semibold">Price: </span><%= parking_spot.price_text %>
+  </p>
+
   <% if parking_spot.source_url.present? %>
     <div class="mt-4">
       <%= link_to "View source",
