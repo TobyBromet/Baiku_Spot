@@ -25,3 +25,7 @@ for spot in parking_spots:
     spot_dict = {}
     name = spot.find(class_="p-parking-prefecture-map-ttl")
     print(name.text)
+    spot_dict["name"] = name.text
+    parking_spots_array.append(spot_dict)
+    
+print(parking_spots_array)
