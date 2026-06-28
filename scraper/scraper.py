@@ -6,7 +6,7 @@ from pathlib import Path
 URL = "https://www.jmpsa.or.jp/society/parking/search.php?qr%5B%5D=1&q=%E6%B0%B8%E7%A6%8F%E7%94%BA&p_pref=&p_sect="
 jmpsa_page = requests.get(URL)
 
-# Prints overall HTML in output folder file
+# Prints overall page HTML in output folder file
 output_path = Path("output/eifukucho_search.html")
 output_path.write_text(jmpsa_page.text, encoding="utf-8")
 
@@ -14,12 +14,11 @@ output_path.write_text(jmpsa_page.text, encoding="utf-8")
 def parse_page(page):
     return BeautifulSoup(page.text, 'html.parser')
 
-jmpsa_html = parse_page(jmpsa_page)
-
 def jmpsa_parse_listings(page_html):
     return page_html.find_all(class_="p-parking-prefecture-wrap")
 
-# Returns array of separate parking spot result divs
+# Parse JMPSA HTML and then return array of separate parking spot result divs
+jmpsa_html = parse_page(jmpsa_page)
 parsed_jmpsa_parking_spots = jmpsa_parse_listings(jmpsa_html)
 
 # Prints array structure in output folder file
