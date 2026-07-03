@@ -24,7 +24,31 @@ def find_sect(response):
     print(sect.group(1))
     return sect.group(1)
 
-# def fetch_additional_results(sect):
+def fetch_additional_results(sect):
+    offset = 1
+
+    # Steps for next time:
+    # Need to run an until loop, until the get request fails.
+    # At the end of each loop, I need to iterate the offset counter by 1
+    # Every time a get a result, I want to add the text to the pre-existing text chunk.
+    # Data cleaning would happen in the next step. 
+
+    params = {
+    "id": "13",
+    "types": "1",
+    "offset": offset,
+    "vs": "0,0,1,0,0",
+    "sect": sect,
+    "locations": "",
+    "search": "",
+    }
+
+    response = requests.get(
+    "https://www.jmpsa.or.jp/assets/module/maplist.php",
+    params=params
+
+    return response.text
+)
 
 
 def scrape(search):
@@ -38,6 +62,7 @@ def scrape(search):
 
     save_html(name, response)
     print(f"Saved {name} in output folder! DEMON IS HAPPY")
+    print("")
 
 # List of requested URLS
 eifuku_monthly = {
