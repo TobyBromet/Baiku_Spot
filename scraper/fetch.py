@@ -1,4 +1,5 @@
 import requests
+from bs4 import BeautifulSoup
 from pathlib import Path
 
 def fetch_html(url):
@@ -12,11 +13,23 @@ def save_html(path, html):
     output_path.touch(exist_ok=True)
     output_path.write_text(html, encoding="utf-8")
 
+def has_load_more(response):
+    if "js-more-btn" in response:
+        print("There is more meat to feast on")
+        return True
+
+def fetch_additional_results(sect):
+
 def scrape(search):
     name = search.get("name")
     url = search["url"]
     print(f"Searching {name} @ {url}")
     response = fetch_html(url)
+    # Do we need to scrape "Load more" buttons?
+    if has_load_more(response) == True:
+        
+
+
     save_html(name, response)
     print(f"Saved {name} in output folder! DEMON IS HAPPY")
 
@@ -26,6 +39,17 @@ eifuku_monthly = {
     "url": "https://www.jmpsa.or.jp/society/parking/search.php?qr%5B%5D=1&q=%E6%B0%B8%E7%A6%8F%E7%94%BA&p_pref=&p_sect="
  }
 
+shibuya_weekly = {
+    "name": "shibuya_weekly",
+    "url": "https://www.jmpsa.or.jp/society/parking/area13/%E6%B8%8B%E8%B0%B7%E5%8C%BA-1.html"
+ }
+
 scrape(eifuku_monthly)
+scrape(shibuya_weekly)
 
 
+# https://www.jmpsa.or.jp/assets/module/maplist.php?id=13&types=1&offset=4&vs=0,0,1,0,0&sect=%E6%B8%8B%E8%B0%B7%E5%8C%BA&locations=&search=
+# https://www.jmpsa.or.jp/assets/module/maplist.php?id=13&types=1&offset=5&vs=0,0,1,0,0&sect=%E6%B8%8B%E8%B0%B7%E5%8C%BA&locations=&search=
+# https://www.jmpsa.or.jp/assets/module/maplist.php?id=13&types=1&offset=6&vs=0,0,1,0,0&sect=%E6%B8%8B%E8%B0%B7%E5%8C%BA&locations=&search=
+
+# Shinjuku search result: https://www.jmpsa.or.jp/assets/module/maplist.php?id=13&types=1&offset=1&vs=0,0,1,0,0&sect=%E6%96%B0%E5%AE%BF%E5%8C%BA&locations=&search=
