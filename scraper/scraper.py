@@ -31,6 +31,9 @@ for spot in parsed_jmpsa_parking_spots:
     spot_dict = {}
     name = spot.find(class_="p-parking-prefecture-map-ttl")
     print(name.text)
+    if "予約" in name.text:
+        spot_dict["reservation_required"] = "reservation required"
+
     spot_dict["name"] = name.text
     parking_spots_array.append(spot_dict)
     
