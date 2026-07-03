@@ -1,6 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from pathlib import Path
+import re
 
 def fetch_html(url):
     print("fetching url...")
@@ -18,7 +19,13 @@ def has_load_more(response):
         print("There is more meat to feast on")
         return True
 
-def fetch_additional_results(sect):
+def find_sect(response):
+    sect = re.search(r"var\s+sect\s*=\s*['\"]([^'\"]+)['\"]", response)
+    print(sect.group(1))
+    return sect.group(1)
+
+# def fetch_additional_results(sect):
+
 
 def scrape(search):
     name = search.get("name")
@@ -27,8 +34,7 @@ def scrape(search):
     response = fetch_html(url)
     # Do we need to scrape "Load more" buttons?
     if has_load_more(response) == True:
-        
-
+        sect = find_sect(response)
 
     save_html(name, response)
     print(f"Saved {name} in output folder! DEMON IS HAPPY")
