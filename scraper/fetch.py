@@ -38,12 +38,6 @@ def fetch_additional_results(sect):
         "search": "",
         }
 
-    # Steps for next time:
-    # Need to run an until loop, until the get request fails.
-    # At the end of each loop, I need to iterate the offset counter by 1
-    # Every time a get a result, I want to add the text to the pre-existing text chunk.
-    # Data cleaning would happen in the next step. 
-
     while True:
         try:
             response = requests.get(
@@ -58,12 +52,11 @@ def fetch_additional_results(sect):
             break
         else:
             additional_results.append(response.text)
+            print(f"Fetched results #{offset}1 - {offset + 1}0")
             offset += 1 
             params["offset"] = offset
-            print(f"Fetched results for page #{offset}")
             time.sleep(0.3)
 
-    print("\n\n".join(additional_results))
     return "\n\n".join(additional_results)
 
 
@@ -71,13 +64,14 @@ def scrape(search):
     name = search.get("name")
     url = search["url"]
     print(f"Searching {name} @ {url}")
-    response = fetch_html(url)
+    page_html = fetch_html(url)
     # Do we need to scrape "Load more" buttons?
-    if has_load_more(response) == True:
-        sect = find_sect(response)
+    if has_load_more(page_html) == True:
+        sect = find_sect(page_html)
         additional_results = fetch_additional_results(sect)
+        page_html = page_html + "\n\n" + additional_results
 
-    save_html(name, response)
+    save_html(name, page_html)
     print(f"Saved {name} in output folder! DEMON IS HAPPY")
     print("")
 
