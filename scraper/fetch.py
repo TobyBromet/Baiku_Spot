@@ -4,9 +4,18 @@ from pathlib import Path
 import re
 import time
 
-def fetch_html(url):
+def fetch_html(search):
+    name = search.get("name")
+    prefectural_id = search.get("prefectural_id")
+    section = search.get("section")
+
+    url = f"https://www.jmpsa.or.jp/society/parking/area{prefectural_id}/{section}-1.html"
+
+    print(f"Searching for {name} @ JMPSA")
     print("fetching url...")
-    response = requests.get(url)
+    response = requests.get(url, timeout=(3, 10))
+    response.raise_for_status()
+
     return response.text
 
 def save_html(path, html):
@@ -19,11 +28,6 @@ def has_load_more(response):
     if "js-more-btn" in response:
         print("There is more meat to feast on")
         return True
-
-def find_sect(response):
-    sect = re.search(r"var\s+sect\s*=\s*['\"]([^'\"]+)['\"]", response)
-    print(sect.group(1))
-    return sect.group(1)
 
 def fetch_additional_results(sect):
     offset = 1
@@ -62,17 +66,16 @@ def fetch_additional_results(sect):
 
 def scrape(search):
     name = search.get("name")
-    url = search["url"]
-    print(f"Searching {name} @ {url}")
-    page_html = fetch_html(url)
+    sect = search.get("section")
+    page_html = fetch_html(search)
     # Do we need to scrape "Load more" buttons?
     if has_load_more(page_html) == True:
-        sect = find_sect(page_html)
         additional_results = fetch_additional_results(sect)
         page_html = page_html + "\n\n" + additional_results
 
     save_html(name, page_html)
-    print(f"Saved {name} in output folder! DEMON IS HAPPY")
+    print("")
+    print(f"Saved {name} file in output folder! DEMON IS HAPPY")
     print("")
 
 # List of requested URLS
@@ -86,8 +89,20 @@ shibuya_weekly = {
     "url": "https://www.jmpsa.or.jp/society/parking/area13/%E6%B8%8B%E8%B0%B7%E5%8C%BA-1.html"
  }
 
-scrape(eifuku_monthly)
-scrape(shibuya_weekly)
+suginami_weekly = {
+    "name": "suginami_weekly",
+    "prefectural_id": 13,
+    "section": "杉並区"
+}
+
+ # Standard data shape is as follows:
+ # id = prefecture / 47 i.e. 1 - 47
+ # sect = sub-areas/wards i.e. 新宿
+
+scrape(suginami_weekly)
+
+# Tokyo search results follow the pattern: https://www.jmpsa.or.jp/society/parking/area13/{ENTER WARD KANJI HERE}-1.html
+# The sect: always corresponds to the area name. E.g. 新宿区
 
 # Shibuya Search results
 # https://www.jmpsa.or.jp/assets/module/maplist.php?id=13&types=1&offset=4&vs=0,0,1,0,0&sect=%E6%B8%8B%E8%B0%B7%E5%8C%BA&locations=&search=
