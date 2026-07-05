@@ -34,6 +34,7 @@ scraper/.venv/
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+# Ignore scraped data. We only retain final cleaned Json. 
 scraper/output
 
 
