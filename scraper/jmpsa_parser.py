@@ -28,66 +28,68 @@ def find_coordinates(html)
     if iframe:
         src_text = iframe.get("src")
         match = re.search(r"q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)", src_text)
-        if not match:
-            return {
-            "latitude": None,
-            "longitude": None
-            }
 
+        if match:
         return {
-            "latitude": float(match.group(1)),
-            "longitude": float(match.group(2))
+            "latitude": match.group(1),
+            "longitude": match.group(2)
             }
     else:
-        return "unknown"
+        return {
+            "latitude": "unknown",
+            "longitude": "unknown"
+            }
 
 
 def find_source_url(html)
+    link_html = html.find(_class="m-c-link")
+    return link.get("href")
 
 def find_price(html)
+    price_div = html.find_all('p-parking-prefecture-table-txt-box')[1]
+    price = price_div.get("p-parking-prefecture-table-txt")
+
+def save_parsed_json(area_name, data):
+    print("saving data...")
+    output_path = Path(f"output/jmpsa_parsed/{path}.json")
+    output_path.touch(exist_ok=True)
+    output_path.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2),
+        encoding="utf-8"
+    )
 
 
-def jmpsa_parser(output_file_path, name)
+def jmpsa_parser(output_file_path, area_name)
     page_html = parse_page(output_file_path.text)
     seperated_listings = seperate_listings(page_html)
-    if "weekly" in name.text:
+    if "weekly" in area_name.text:
         parking_type = "weekly"
 
-    {name}_parking_spots_array = []
+    parking_spots_array = []
 
     for html in seperated_listings:
 
-        spot_dict = {}
-
         name = find_name(html)
         reservation = find_reservation_required(name)
-        # Returns in an dict with float values E.g. {"latitude": 32.32109, "longitude": 23.104867 }
+        # Returns in an dict with string values E.g. {"latitude": "32.32109", "longitude": "23.104867" }
         coordinates = find_coordinates(html)
         latitude = coordinates[0]
         longitude = coordinates[1]
-        source_url = find_source_url(html)
+        parking_spot_url = find_source_url(html)
         price = find_price(html)
 
+        spot_dict = {
+            "name": name,
+            "reservation": reservation,
+            "latitude": latitude,
+            "longitude": longitude,
+            "parking_spot_url": parking_spot_url,
+            "price": price,
+            "parking_type": parking_type
+        }
 
-
-
-        spot_dict["reservation_required"] = "reservation required"
-
-
-
-parking_spots_path = Path("output/eifuku_search_parking_spots")
-parking_spots_path.write_text("\n\n".join(str(spot) for spot in parsed_jmpsa_parking_spots), encoding="utf-8")
-
-parking_spots_array = []
-
-for spot in parsed_jmpsa_parking_spots:
-    spot_dict = {}
-    name = spot.find(class_="p-parking-prefecture-map-ttl")
-    print(name.text)
-    if "予約" in name.text:
-        spot_dict["reservation_required"] = "reservation required"
-
-    spot_dict["name"] = name.text
-    parking_spots_array.append(spot_dict)
+        parking_spots_array.append(spot_dict)
     
-print(parking_spots_array)
+    print(parking_spots_array)
+    save_parsed_json(area_name, parking_spots_array)
+
