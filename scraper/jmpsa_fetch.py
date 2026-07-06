@@ -26,7 +26,7 @@ def save_html(path, html):
 
 def has_load_more(response):
     if "js-more-btn" in response:
-        print("There is more meat to feast on")
+        print("There is more meat to feast upon")
         return True
 
 def fetch_additional_results(sect):
