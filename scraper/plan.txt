@@ -51,6 +51,68 @@ scraper/
             parsed_details/ -> This stores the parsed data from each listing page in detail_cache
             details.jsonl
 
-So for this file structure, can you just explain with an example, of what goes where.
-In particular, I'd like to understand more about the seperation between the run, the detail cache and parsed details folders. 
-What are there purposes, while file is responsible for writing them, how would they be used etc.
+Annotated File Structure:
+
+scraper/
+  jmpsa/
+
+    jmpsa_runner.py
+      Main pipeline coordinator. Calls the fetcher, parser, detail fetcher, detail parser, enricher, and transformer in order.
+      Build after the individual components basically work; first version can just run one ward/query manually.
+    jmpsa_ward_fetcher.py
+      Fetches JMPSA search/listing pages for a given prefecture, ward, and query type.
+      Saves raw search result HTML into the current run folder under raw_search_html/.
+    jmpsa_ward_parser.py
+      Reads raw search result HTML and extracts basic parking spot records.
+      Output should include name, source_url, source_record_id, latitude/longitude, price_text, and search metadata.
+    jmpsa_detail_fetcher.py
+      Reads source_url values from basic_records.json and fetches individual parking spot detail pages.
+      Uses detail_cache/ to skip fresh cached pages and avoid unnecessary requests.
+    jmpsa_detail_parser.py
+      Reads raw detail HTML files from detail_cache/ and extracts deeper fields.
+      Output should include address, operator info, phone number, bike restrictions, raw_detail_text, parsed_at, etc.
+    jmpsa_enricher.py
+      Combines basic listing records with parsed detail records using source_url or source_record_id.
+      Writes enriched_records.json for the current run.
+    jmpsa_transformer.py
+      Converts enriched scraper data into Rails-ready format.
+      Handles normalization such as parking_type, reservation_required, supports_over_125cc, dimensions, and timestamps.
+    jmpsa_storage.py
+      Shared file/path helper used by the other JMPSA scripts.
+      Handles loading/saving JSON, JSONL, HTML files, cache paths, run folder creation, and existence checks.
+
+
+output/
+  jmpsa/
+  
+    runs/
+      <date>_<prefecture>_<ward>_<query_type>/
+        manifest.json
+          Metadata for this specific scrape run.
+          Stores target info, start/end time, status, counts, errors, and refresh settings.
+        raw_search_html/
+          Raw HTML for search/listing result pages from this run.
+          Written by jmpsa_ward_fetcher.py and read by jmpsa_ward_parser.py.
+        parsed/
+          basic_records.json
+            Basic parking spot records extracted from the search/listing pages.
+            Written by jmpsa_ward_parser.py and read by the detail fetcher/enricher.
+        enriched/
+          enriched_records.json
+            Basic records combined with parsed detail-page data.
+            Written by jmpsa_enricher.py and read by jmpsa_transformer.py.
+        transformed/
+          rails_import.json
+            Final Rails-importable JSON.
+            Written by jmpsa_transformer.py and consumed later by the Rails import task.
+
+    detail_cache/
+      area13/
+        p-62229.html
+          Raw HTML for one individual JMPSA parking spot detail page.
+          Written by jmpsa_detail_fetcher.py and reused across multiple scrape runs.
+
+    parsed_details/
+      details.jsonl
+        Parsed structured data extracted from cached detail pages.
+        Written by jmpsa_detail_parser.py and read by jmpsa_enricher.py.
