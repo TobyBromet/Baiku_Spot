@@ -1,0 +1,56 @@
+06/07/26
+
+So we have the basic fetching and parsing logic done. Next step is to enrich the data. 
+
+Plan is to build a separate enrichment file, and use this to coordinate enrichment actions. 
+We want to make it reusable, so it can automatically check and update listings after X time. 
+To do so, we're adding.
+
+
+jmpsa_enricher.py
+1. Read existing JSON.
+2. Check whether each record is already enriched.
+3. Build a queue of URLs that need enrichment.
+
+jmpsa_enrichment_fetch.py
+4. Fetch those detail pages.
+5. Store raw HTML keyed by source_url.
+
+jmpsa_enrichment_parse.py
+6. Parse raw HTML through a loop.
+7. Merge parsed detail fields back into the record.
+8. Mark enriched_at / enrichment_status when updating.
+
+
+For file structure:
+
+scraper/
+    jmpsa/
+        jmpsa_runner.py -> This routes all requests between different files. Including checking outputs to see if enrichment required. 
+        jmpsa_ward_fetcher.py -> This gathers initial listing HTML and stores in output/jmpsa/prefecture/ward
+        jmpsa_ward_parser.py -> This takes the data and bundles it into basic Json dict
+        jmpsa_detail_fetcher.py -> This take the raw listing page html, using the json source url
+        jmpsa_detail_parser.py -> This processes the raw html, and separates useful info into a new json. 
+        jmpsa_enricher.py -> This combines the two jsons. 
+        jmpsa_transformer.py -> This cleans the data into Rails readable formatting.
+        jmpsa_storage.py -> Saves the combined json into Rails.json
+
+    output/ 
+        jmpsa/
+            runs/
+            <date>_<prefecture>_<ward>_<query_type>/
+                manifest.json
+                raw_search_html/
+                parsed/basic_records.json
+                enriched/enriched_records.json
+                transformed/rails_import.json
+
+            detail_cache/ -> This stores the individual HTML for all listing pages
+            area13/p-62229.html
+
+            parsed_details/ -> This stores the parsed data from each listing page in detail_cache
+            details.jsonl
+
+So for this file structure, can you just explain with an example, of what goes where.
+In particular, I'd like to understand more about the seperation between the run, the detail cache and parsed details folders. 
+What are there purposes, while file is responsible for writing them, how would they be used etc.

@@ -92,7 +92,8 @@ def jmpsa_parser(output_file_path, area_name):
             "longitude": longitude,
             "parking_spot_url": parking_spot_url,
             "price": price,
-            "parking_type": parking_type
+            "parking_type": parking_type,
+            "enriched": False
         }
 
         parking_spots_array.append(spot_dict)
