@@ -3,8 +3,8 @@ from bs4 import BeautifulSoup
 import re
 import json
 
-def parse_page(page):
-    return BeautifulSoup(page, 'html.parser')
+def parse_page(html):
+    return BeautifulSoup(html, 'html.parser')
 
 def seperate_listings(page_html):
     return page_html.find_all(class_="p-parking-prefecture-wrap")
@@ -51,26 +51,11 @@ def find_price(html):
     price_div = html.find_all(class_='p-parking-prefecture-table-txt-box')[1]
     price = price_div.get("p-parking-prefecture-table-txt")
 
-def save_parsed_json(area_name, data):
-    print("saving data...")
-    output_path = Path(f"output/jmpsa_parsed/{area_name}.json")
-    output_path.touch(exist_ok=True)
-    output_path.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2),
-        encoding="utf-8"
-    )
 
+def ward_parser(html, params):
 
-def jmpsa_parser(output_file_path, area_name):
-
-    file = Path(output_file_path)
-    page_content = file.read_text()
-        
-    page_html = parse_page(page_content)
+    page_html = parse_page(html)
     seperated_listings = seperate_listings(page_html)
-
-    if "weekly" in area_name:
-        parking_type = "weekly"
 
     parking_spots_array = []
 
@@ -92,16 +77,11 @@ def jmpsa_parser(output_file_path, area_name):
             "longitude": longitude,
             "parking_spot_url": parking_spot_url,
             "price": price,
-            "parking_type": parking_type,
+            "parking_type": f"{params.get('query_type')}",
             "enriched": False
         }
 
         parking_spots_array.append(spot_dict)
     
-    print(parking_spots_array)
-    save_parsed_json(area_name, parking_spots_array)
-
-shibuya_weekly_path = "output/shibuya_weekly.html"
-
-jmpsa_parser(shibuya_weekly_path, "shibuya_weekly")
-
+    print("Parsed parking spots and returned formatted data.")
+    return parking_spots_array
