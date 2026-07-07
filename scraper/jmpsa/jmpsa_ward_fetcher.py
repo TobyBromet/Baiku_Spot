@@ -4,40 +4,60 @@ from pathlib import Path
 import re
 import time
 
-def fetch_html(search):
-    name = search.get("name")
-    prefectural_id = search.get("prefectural_id")
-    section = search.get("section")
+example_params = {
+  "ward": "suginami",
+  "query_type": "weekly",
+  "prefecture": "tokyo",
+  "prefectural_id": 13,
+  "section": "杉並区"
+}
 
-    url = f"https://www.jmpsa.or.jp/society/parking/area{prefectural_id}/{section}-1.html"
+def fetch_html(params):
+    ward = params.get("ward")
+    prefectural_id = params.get("prefectural_id")
+    section = params.get("section")
+    query_type = params.get("query_type")
+  
+    QUERY_TYPE_IDS = {
+        "weekly": "1",
+        "monthly": "2",
+    }
 
-    print(f"Searching for {name} @ JMPSA")
-    print("fetching url...")
+    query_id = QUERY_TYPE_IDS.get(query_type)
+
+    url = f"https://www.jmpsa.or.jp/society/parking/area{prefectural_id}/{section}-{query_id}.html"
+
+    print(f"Searching {ward} ward for {query_type} parking @ JMPSA")
+    print("Fetching url...")
     response = requests.get(url, timeout=(3, 10))
     response.raise_for_status()
 
-    return response.text
+    html = response.text
 
-def save_html(path, html):
-    print("saving data...")
-    output_path = Path(f"output/{path}.html")
-    output_path.touch(exist_ok=True)
-    output_path.write_text(html, encoding="utf-8")
+    print("Checking for additional results")
+    if has_load_more(html) == True:
+        print("Fetching additional results")
+        additional_results = fetch_additional_results(section, prefectural_id, query_id)
+        html = html + "\n\n" + additional_results
+
+    return html
 
 def has_load_more(response):
     if "js-more-btn" in response:
-        print("There is more meat to feast upon")
+        print("Additional results found")
         return True
+    
+    return False
 
-def fetch_additional_results(sect):
+def fetch_additional_results(section, prefectural_id, query_id):
     offset = 1
     additional_results = []
     params = {
-        "id": "13",
-        "types": "1",
+        "id": prefectural_id,
+        "types": query_id,
         "offset": offset,
         "vs": "0,0,1,0,0",
-        "sect": sect,
+        "sect": section,
         "locations": "",
         "search": "",
         }
@@ -63,43 +83,9 @@ def fetch_additional_results(sect):
 
     return "\n\n".join(additional_results)
 
-
-def scrape(search):
-    name = search.get("name")
-    sect = search.get("section")
-    page_html = fetch_html(search)
-    # Do we need to scrape "Load more" buttons?
-    if has_load_more(page_html) == True:
-        additional_results = fetch_additional_results(sect)
-        page_html = page_html + "\n\n" + additional_results
-
-    save_html(name, page_html)
-    print("")
-    print(f"Saved {name} file in output folder! DEMON IS HAPPY")
-    print("")
-
-# List of requested URLS
-eifuku_monthly = {
-    "name": "eifuku_monthly",
-    "url": "https://www.jmpsa.or.jp/society/parking/search.php?qr%5B%5D=1&q=%E6%B0%B8%E7%A6%8F%E7%94%BA&p_pref=&p_sect="
- }
-
-shibuya_weekly = {
-    "name": "shibuya_weekly",
-    "url": "https://www.jmpsa.or.jp/society/parking/area13/%E6%B8%8B%E8%B0%B7%E5%8C%BA-1.html"
- }
-
-suginami_weekly = {
-    "name": "suginami_weekly",
-    "prefectural_id": 13,
-    "section": "杉並区"
-}
-
- # Standard data shape is as follows:
- # id = prefecture / 47 i.e. 1 - 47
- # sect = sub-areas/wards i.e. 新宿
-
-scrape(suginami_weekly)
+# Standard data shape is as follows:
+# id = prefecture / 47 i.e. 1 - 47
+# sect = sub-areas/wards i.e. 新宿
 
 # Tokyo search results follow the pattern: https://www.jmpsa.or.jp/society/parking/area13/{ENTER WARD KANJI HERE}-1.html
 # The sect: always corresponds to the area name. E.g. 新宿区

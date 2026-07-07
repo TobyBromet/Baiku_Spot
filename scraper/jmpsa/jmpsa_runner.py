@@ -4,6 +4,7 @@
 # Step 4 -> Pass the unstructured HTML to jmpsa_storage to save. 
 
 import jmpsa_storage
+import jmpsa_ward_fetcher
 from pathlib import Path
 
 example_params = {
@@ -26,3 +27,9 @@ run_folder = jmpsa_storage.create_run_folder(example_params)
 
 # Function 2 -> Create the manifes file based on the params. 
 jmpsa_storage.create_manifest(run_folder, example_params)
+
+# Function 3 -> Call jmpsa_ward_fetcher to gather raw html.
+ward_html = jmpsa_ward_fetcher.fetch_html(example_params)
+
+# Function 4 -> Save the raw html text into the run folder. 
+jmpsa_storage.save_ward_html(run_folder, ward_html)

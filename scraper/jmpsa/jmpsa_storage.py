@@ -51,3 +51,14 @@ def create_manifest(run_folder, params):
     print(f"Created {manifest["run_id"]} manifest in '{file_path}'")
     print("")
     print(f"Manifest details -> {manifest}")
+    print("")
+
+def save_ward_html(path, html):
+    print("Saving HTML data...")
+    folder_path = Path(f"{path}/raw_search_html")
+    folder_path.mkdir(parents=True, exist_ok=True)
+
+    file_path = Path(f"{folder_path}/combined.html")
+    file_path.write_text(html, encoding="utf-8")
+
+    print(f"HTML saved to {file_path}")
