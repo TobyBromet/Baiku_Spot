@@ -34,19 +34,13 @@ run_folder = jmpsa_storage.create_run_folder(example_params)
 jmpsa_storage.create_manifest(run_folder, example_params)
 
 # Function 3 -> Call jmpsa_ward_fetcher to gather raw html.
-# ward_html = jmpsa_ward_fetcher.fetch_html(example_params)
+ward_html = jmpsa_ward_fetcher.fetch_html(example_params)
 
 # Function 4 -> Save the raw html text into the run folder. 
-# ward_html_file_path = jmpsa_storage.save_ward_html(run_folder, ward_html)
+ward_html_file_path = jmpsa_storage.save_ward_html(run_folder, ward_html)
 
 # Function 5 -> Pass html to parser and get back basic listing Dict
-# parsed_data = jmpsa_ward_parser.ward_parser(ward_html, example_params)
-
-#Test function 5
-example_parsed_data = jmpsa_ward_parser.ward_parser(example_ward_html, example_params)
+parsed_data = jmpsa_ward_parser.ward_parser(ward_html, example_params)
 
 # Function 6 -> Save the dict
-# jmpsa_storage.save_parsed_json(run_folder, data)
-
-# Test Function 6 -> Save the dict
-jmpsa_storage.save_parsed_json(run_folder, example_parsed_data)
+jmpsa_storage.save_parsed_json(run_folder, data)
