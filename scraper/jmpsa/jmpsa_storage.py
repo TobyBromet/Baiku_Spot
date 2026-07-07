@@ -1,5 +1,6 @@
 from pathlib import Path
 import datetime as dt
+import json
 
 example_params = {
   "ward": "suginami",
@@ -23,3 +24,30 @@ def create_run_folder(params):
 
     if Path(file_path):
         print(f"Created folder: {folder_name} IN: ../output/jmpsa/runs/{date}")
+
+    return file_path
+
+def create_manifest(run_folder, params):
+
+    date = dt.date.today().strftime("%Y-%m-%d")
+    time = dt.datetime.now().strftime("%H%M")
+    timestamp = dt.datetime.now().strftime("%Y-%m-%d_%H%M%S%Z%z")
+
+    manifest = {
+        "run_id": f"{date}_{time}_{params['prefecture']}_{params['ward']}_{params['query_type']}",
+        "source": "jmpsa",
+        "created_at": f"{timestamp}",
+        "status": "started",
+        "params": params,
+        "files": {},
+        "counts": {},
+        "errors": []
+    }
+
+    file_path = Path(f"{run_folder}/manifest.json")
+    file_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print("")
+    print(f"Created {manifest["run_id"]} manifest in '{file_path}'")
+    print("")
+    print(f"Manifest details -> {manifest}")

@@ -23,3 +23,6 @@ shibuya_params = {
 
 # Function 1 -> Create run filepath using jmpsa_storage function. 
 run_folder = jmpsa_storage.create_run_folder(example_params)
+
+# Function 2 -> Create the manifes file based on the params. 
+jmpsa_storage.create_manifest(run_folder, example_params)
