@@ -10,6 +10,9 @@ example_params = {
   "section": "杉並区"
 }
 
+def timestamp():
+    return dt.datetime.now().strftime("%Y-%m-%d_%H:%M:%S%Z%z")
+
 def create_run_folder(params): 
 
     print(f"Creating folder for {params['ward']} {params['query_type']} search")
@@ -31,12 +34,12 @@ def create_manifest(run_folder, params):
 
     date = dt.date.today().strftime("%Y-%m-%d")
     time = dt.datetime.now().strftime("%H%M%S")
-    timestamp = dt.datetime.now().strftime("%Y-%m-%d_%H%M%S%Z%z")
 
     manifest = {
         "run_id": f"{date}_{time}_{params['prefecture']}_{params['ward']}_{params['query_type']}",
         "source": "jmpsa",
-        "created_at": f"{timestamp}",
+        "created_at": f"{timestamp()}",
+        "updated_at": f"{timestamp()}",
         "status": "started",
         "params": params,
         "files": {},
@@ -82,7 +85,7 @@ def update_manifest(path, manifest_update):
     with open(manifest_file, "r", encoding="utf-8") as file:
         manifest = json.load(file)
 
-    manifest["updated_at"] = dt.datetime.now().strftime("%Y-%m-%d_%H:%M:%S%Z%z")
+    manifest["updated_at"] = timestamp()
 
     for section, values in manifest_update.items():
         if section in ["files", "counts", "params", "detail_cache"] and isinstance(values, dict):
