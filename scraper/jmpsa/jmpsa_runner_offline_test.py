@@ -54,7 +54,6 @@ def scrape(example_params):
   #Test function 5 -> returns: {"data": parking_spots_array, "manifest_update": }
   example_parsed_objects_result = jmpsa_ward_parser.ward_parser(example_ward_html, example_params)
   print("Parsed parking spots and returned formatted data.")
-  print(f"{example_parsed_objects_result['data'][:3]}")
   print(f"{example_parsed_objects_result["manifest_update"]}")
   jmpsa_storage.update_manifest(run_folder, example_parsed_objects_result["manifest_update"])
 

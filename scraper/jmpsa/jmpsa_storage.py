@@ -102,7 +102,7 @@ def update_manifest(path, manifest_update):
     with open(manifest_file, "w", encoding="utf-8") as file:
         json.dump(manifest, file, ensure_ascii=False, indent=2)
 
-    print("Manifest updated!")
+    print("Manifest updated!\n")
 
 
 example_manifest = {
