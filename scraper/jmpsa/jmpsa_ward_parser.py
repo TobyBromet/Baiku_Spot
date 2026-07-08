@@ -11,7 +11,6 @@ def seperate_listings(page_html):
 
 def find_name(html):
     name = html.find(class_="p-parking-prefecture-map-ttl")
-    print(name.text)
     return name.text
 
 def find_address(html):
@@ -53,7 +52,6 @@ def find_price(html):
 
 
 def ward_parser(html, params):
-
     page_html = parse_page(html)
     seperated_listings = seperate_listings(page_html)
 
@@ -82,6 +80,10 @@ def ward_parser(html, params):
         }
 
         parking_spots_array.append(spot_dict)
+
+        manifest_updates = {
+            "basic_records_found": len(seperated_listings),
+            "basic_records_parsed": len(parking_spots_array)
+        }
     
-    print("Parsed parking spots and returned formatted data.")
-    return parking_spots_array
+    return {"data": parking_spots_array, "manifest_update": {"counts": manifest_updates}}

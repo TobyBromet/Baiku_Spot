@@ -40,6 +40,9 @@ def create_manifest(run_folder, params):
         "status": "started",
         "params": params,
         "files": {},
+        "detail_cache": {},
+        "raw_detail_files": [],
+        "parsed_detail_files": [],
         "counts": {},
         "errors": []
     }
@@ -71,4 +74,94 @@ def save_parsed_json(path, data):
 
     file_path = Path(f"{folder_path}/basic_records.json")
     file_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    
 
+def update_manifest(path, manifest_update):
+    manifest_file = Path(f"{path}/manifest.json")
+    print(manifest_file)
+    with open(manifest_file, "r", encoding="utf-8") as file:
+        manifest = json.load(file)
+
+    manifest["updated_at"] = dt.datetime.now().strftime("%Y-%m-%d_%H:%M:%S%Z%z")
+
+    for section, values in manifest_update.items():
+        if section in ["files", "counts", "params", "detail_cache"] and isinstance(values, dict):
+            manifest[section].update(values)
+        elif section == "errors" and isinstance(values, list):
+            manifest["errors"].extend(values)
+        elif section in ["parsed_detail_files", "raw_detail_files"] and isinstance(values, dict):
+            manifest[section].extend(values)
+        else:
+            manifest[section] = values
+
+    with open(manifest_file, "w", encoding="utf-8") as file:
+        json.dump(manifest, file, ensure_ascii=False, indent=2)
+
+    print("Manifest updated!")
+
+
+example_manifest = {
+  "run_id": "2026-07-07_192640_tokyo_suginami_test_weekly",
+  "source": "jmpsa",
+  "created_at": "2026-07-07_192640",
+  "status": "started",
+  "params": {
+    "ward": "suginami_test",
+    "query_type": "weekly",
+    "prefecture": "tokyo",
+    "prefectural_id": 13,
+    "section": "杉並区"
+  },
+  "files": {
+    "raw_search_html": "raw_search_html/combined.html",
+    "basic_records": "parsed/basic_records.json",
+    "enriched_records": "enriched/enriched_records.json",
+    "transformed_records": "transformed/rails_import.json"
+  },
+  
+  "detail_cache": {
+      "ttl_days": 30,
+      "existing_fresh": 99,
+      "existing_stale": 13,
+      "missing": 174,
+      "fetched": 187,
+      "fetches_from_stale": 13,
+      "fetches_from_missing": 174,
+      "reused_fresh": 99,
+      "saved": 187
+  },
+  
+  "raw_detail_files": [
+        {
+            "source_id": "p-62229",
+            "source_url": "https://www.jmpsa.or.jp/society/parking/area13/p-62229.html",
+            "file_path": "cache/raw_details/area13/p-62229.json"
+        },
+  ],
+
+  "parsed_detail_files": [
+        {
+            "source_id": "p-62229",
+            "source_url": "https://www.jmpsa.or.jp/society/parking/area13/p-62229.html",
+            "file_path": "cache/parsed_details/area13/p-62229.json"
+        },
+  ],
+  
+  "counts": {
+    "search_pages_fetched": 26,
+
+    "basic_records_found": 273,
+    "basic_records_parsed": 273,
+    "basic_records_saved": 273,
+
+    "details_available_for_enrichment": 273,
+    "details_parsed": 273,
+    "details_failed": 0,
+
+    "records_enriched": 273,
+    "records_transformed": 273,
+    "records_saved": 273
+    
+  },
+  "errors": []
+}
