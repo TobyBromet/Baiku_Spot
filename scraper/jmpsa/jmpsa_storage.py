@@ -68,7 +68,7 @@ def save_ward_html(path, html):
     file_path.write_text(html, encoding="utf-8")
 
     print(f"HTML saved to {file_path}")
-    return file_path
+    return {"data": file_path, "manifest_update": { "files": {"raw_search_html": f"{file_path}"}}}
 
 def save_parsed_json(path, data):
     print("Saving Parsed data...")
@@ -77,6 +77,8 @@ def save_parsed_json(path, data):
 
     file_path = Path(f"{folder_path}/basic_records.json")
     file_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    return {"manifest_update": { "files": {"basic_records": f"{file_path}"}}}
     
 
 def update_manifest(path, manifest_update):
@@ -107,6 +109,8 @@ example_manifest = {
   "run_id": "2026-07-07_192640_tokyo_suginami_test_weekly",
   "source": "jmpsa",
   "created_at": "2026-07-07_192640",
+  "updated_at": "2026-07-07_192640",
+  
   "status": "started",
   "params": {
     "ward": "suginami_test",

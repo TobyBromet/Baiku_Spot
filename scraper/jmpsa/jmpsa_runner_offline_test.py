@@ -41,18 +41,28 @@ def scrape(example_params):
   # Function 4 -> Save the raw html text into the run folder. 
   # ward_html_file_path = jmpsa_storage.save_ward_html(run_folder, ward_html)
 
+  # Test Function 4 -> Save the raw html text into the run folder. 
+  save_result = jmpsa_storage.save_ward_html(run_folder, example_ward_html)
+  print(f"{save_result["data"]}")
+  print(f"{save_result["manifest_update"]}")
+  print("")
+  jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
+
   # Function 5 -> Pass html to parser and get back basic listing Dict
   # parsed_data = jmpsa_ward_parser.ward_parser(ward_html, example_params)
 
-  #Test function 5
+  #Test function 5 -> returns: {"data": parking_spots_array, "manifest_update": }
   example_parsed_objects_result = jmpsa_ward_parser.ward_parser(example_ward_html, example_params)
   print("Parsed parking spots and returned formatted data.")
-
-  # Test Function 6 -> Save the dict
-  jmpsa_storage.save_parsed_json(run_folder, example_parsed_objects_result["data"])
   print(f"{example_parsed_objects_result['data'][:3]}")
-  print("Saving manifest")
+  print(f"{example_parsed_objects_result["manifest_update"]}")
   jmpsa_storage.update_manifest(run_folder, example_parsed_objects_result["manifest_update"])
+
+  # Test Function 6 -> Save the parsed dict
+  parse_save_result = jmpsa_storage.save_parsed_json(run_folder, example_parsed_objects_result["data"])
+  print(f"{parse_save_result["manifest_update"]}")
+  print("Saving manifest")
+  jmpsa_storage.update_manifest(run_folder, parse_save_result["manifest_update"])
 
   # Function 7 -> Check detail_cache for previously cached records
   # Then return stale or unfetched records to runner.
