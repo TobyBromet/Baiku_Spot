@@ -79,7 +79,21 @@ def save_parsed_json(path, data):
     file_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     return {"manifest_update": { "files": {"basic_records": f"{file_path}"}}}
-    
+
+def check_cached_details(prefectural_id, details_search_array):
+    folder_path = Path(f"../output/jmpsa/detail_cache/area{prefectural_id}")
+    print(folder_path)
+    if not folder_path.is_dir():
+        print("No details found")
+        manifest_update = {
+            "updated_at": timestamp,
+            "detail_cache": {
+                "existing_fresh": 0,
+                "existing_stale": 0,
+                "missing": len(details_search_array)
+            }}
+
+        return {"data": details_search_array, "manifest_update": manifest_update }
 
 def update_manifest(path, manifest_update):
     manifest_file = Path(f"{path}/manifest.json")
@@ -127,7 +141,6 @@ example_manifest = {
   },
   
   "detail_cache": {
-      "ttl_days": 30,
       "existing_fresh": 99,
       "existing_stale": 13,
       "missing": 174,
@@ -161,9 +174,9 @@ example_manifest = {
     "basic_records_parsed": 273,
     "basic_records_saved": 273,
 
-    "details_available_for_enrichment": 273,
+    "details_found": 273,
     "details_parsed": 273,
-    "details_failed": 0,
+    "details_saved": 0,
 
     "records_enriched": 273,
     "records_transformed": 273,

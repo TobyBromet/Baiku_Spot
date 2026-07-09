@@ -7,6 +7,7 @@ from pathlib import Path
 import jmpsa_storage
 import jmpsa_ward_fetcher
 import jmpsa_ward_parser
+import jmpsa_util
 
 example_params = {
   "ward": "suginami_test",
@@ -26,6 +27,7 @@ shibuya_params = {
 example_ward_html = Path(
       "../output/jmpsa/runs/2026-07-07/185201_tokyo_suginami_weekly/raw_search_html/combined.html"
   ).read_text(encoding="utf-8")
+
 
 def scrape(example_params):
 
@@ -65,9 +67,12 @@ def scrape(example_params):
 
   # Function 7 -> Check detail_cache for previously cached records
   # Then return stale or unfetched records to runner.
-  print(f"{example_parsed_objects_result["data"]}")
-  
-  jmpsa_storage.check_cached_detail()
+  basic_records_parsed = example_parsed_objects_result["data"]
+  # print(basic_records_parsed)
+  details_search_array = jmpsa_util.create_details_search_array(basic_records_parsed)
+  print(details_search_array[:2])
+
+  jmpsa_storage.check_cached_details(example_params["prefectural_id"], details_search_array)
 
   # Function 8 -> Send returned records to detail_fetcher and receive raw html
 
