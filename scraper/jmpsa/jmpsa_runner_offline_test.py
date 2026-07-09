@@ -28,6 +28,12 @@ example_ward_html = Path(
       "../output/jmpsa/runs/2026-07-07/185201_tokyo_suginami_weekly/raw_search_html/combined.html"
   ).read_text(encoding="utf-8")
 
+def save_raw_html_step(run_folder, html):
+  save_result = jmpsa_storage.save_ward_html(run_folder, html)
+  print(f"{save_result["manifest_update"]}")
+  print("")
+  jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
+
 def save_check_detail_step(run_folder, check_result):
   jmpsa_storage.update_manifest(run_folder, check_result["manifest_update"])
 
@@ -47,11 +53,7 @@ def scrape(example_params):
   # ward_html_file_path = jmpsa_storage.save_ward_html(run_folder, ward_html)
 
   # Test Function 4 -> Save the raw html text into the run folder. 
-  save_result = jmpsa_storage.save_ward_html(run_folder, example_ward_html)
-  print(f"{save_result["data"]}")
-  print(f"{save_result["manifest_update"]}")
-  print("")
-  jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
+  save_raw_html_step(run_folder, example_ward_html)
 
   # Function 5 -> Pass html to parser and get back basic listing Dict
   # parsed_data = jmpsa_ward_parser.ward_parser(ward_html, example_params)
@@ -77,7 +79,6 @@ def scrape(example_params):
 
   check_cached_result = jmpsa_storage.check_cached_details(example_params["prefectural_id"], details_search_array)
   print(f"{check_cached_result["manifest_update"]}")
-  print(f"{check_cached_result["data"]}")
   save_check_detail_step(run_folder, check_cached_result)
 
   # Function 8 -> Send returned records to detail_fetcher and receive raw html
