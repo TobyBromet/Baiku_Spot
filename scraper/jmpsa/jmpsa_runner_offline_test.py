@@ -77,6 +77,7 @@ def scrape(example_params):
 
   check_cached_result = jmpsa_storage.check_cached_details(example_params["prefectural_id"], details_search_array)
   print(f"{check_cached_result["manifest_update"]}")
+  print(f"{check_cached_result["data"]}")
   save_check_detail_step(run_folder, check_cached_result)
 
   # Function 8 -> Send returned records to detail_fetcher and receive raw html

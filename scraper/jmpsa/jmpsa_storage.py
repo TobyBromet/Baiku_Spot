@@ -92,7 +92,38 @@ def check_cached_details(prefectural_id, details_search_array):
                 "missing": len(details_search_array)
             }}
 
-        return {"data": details_search_array, "manifest_update": manifest_update }
+        return {"data": {"missing": details_search_array}, "manifest_update": manifest_update }
+    else:
+        fresh = []
+        stale = []
+        missing = []
+        for spot in details_search_array:
+            file_path = Path(f"../output/jmpsa/detail_cache/area{prefectural_id}/{spot["detail_id"]}.json")
+            if file_path.is_file():
+                with open(file_path, "r", encoding="utf-8") as file:
+                    details = json.load(file)
+                    fetched_at = dt.datetime.fromisoformat(details["fetched_at"])
+                    time_since_fetch = dt.datetime.now().astimezone() - fetched_at
+                    if time_since_fetch.days > 7:
+                        stale.append(spot)
+                    else:
+                        fresh.append(spot)
+            else:
+                missing.append(spot)
+
+        manifest_update = {
+            "detail_cache": {
+                "existing_fresh": len(fresh),
+                "existing_stale": len(stale),
+                "missing": len(missing)
+            }}
+        data = {
+            "fresh": fresh,
+            "stale": stale, 
+            "missing": missing
+        }
+
+        return {"data": data, "manifest_update": manifest_update}
     
 
 def update_manifest(path, manifest_update):

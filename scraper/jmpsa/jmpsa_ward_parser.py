@@ -94,11 +94,11 @@ def ward_parser(html, params):
 
         parking_spots_array.append(spot_dict)
 
-        manifest_updates = {
+        manifest_update = {
             "counts": {
                 "basic_records_found": len(seperated_listings),
                 "basic_records_parsed": len(parking_spots_array)
             }
         }
     
-    return {"data": parking_spots_array, "manifest_update": manifest_updates}
+    return {"data": parking_spots_array, "manifest_update": manifest_update}
