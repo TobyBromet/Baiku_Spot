@@ -46,10 +46,19 @@ def find_source_url(html):
     link_url = link_html.get("href")
     return link_url
 
+def find_area_id(parking_spot_url):
+    area_id = (Path(parking_spot_url).parts[-2])
+    return area_id
+
+def find_detail_id(parking_spot_url):
+    detail_id = Path(parking_spot_url).parts[-1]
+    trimmed_detail_id = detail_id.strip(".html")
+    return trimmed_detail_id
+
 def find_price(html):
     price_div = html.find_all(class_='p-parking-prefecture-table-txt-box')[1]
     price = price_div.get("p-parking-prefecture-table-txt")
-
+    return price
 
 def ward_parser(html, params):
     page_html = parse_page(html)
@@ -66,6 +75,8 @@ def ward_parser(html, params):
         latitude = coordinates["latitude"]
         longitude = coordinates["longitude"]
         parking_spot_url = find_source_url(html)
+        area_id = find_area_id(f"{parking_spot_url}")
+        detail_id = find_detail_id(f"{parking_spot_url}")
         price = find_price(html)
 
         spot_dict = {
@@ -74,6 +85,8 @@ def ward_parser(html, params):
             "latitude": latitude,
             "longitude": longitude,
             "parking_spot_url": parking_spot_url,
+            "area_id": area_id,
+            "detail_id": detail_id,
             "price": price,
             "parking_type": f"{params.get('query_type')}",
             "enriched": False
@@ -82,8 +95,10 @@ def ward_parser(html, params):
         parking_spots_array.append(spot_dict)
 
         manifest_updates = {
-            "basic_records_found": len(seperated_listings),
-            "basic_records_parsed": len(parking_spots_array)
+            "counts": {
+                "basic_records_found": len(seperated_listings),
+                "basic_records_parsed": len(parking_spots_array)
+            }
         }
     
-    return {"data": parking_spots_array, "manifest_update": {"counts": manifest_updates}}
+    return {"data": parking_spots_array, "manifest_update": manifest_updates}

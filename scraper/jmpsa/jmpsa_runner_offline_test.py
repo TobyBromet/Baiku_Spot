@@ -65,6 +65,9 @@ def scrape(example_params):
 
   # Function 7 -> Check detail_cache for previously cached records
   # Then return stale or unfetched records to runner.
+  print(f"{example_parsed_objects_result["data"]}")
+  
+  jmpsa_storage.check_cached_detail()
 
   # Function 8 -> Send returned records to detail_fetcher and receive raw html
 
