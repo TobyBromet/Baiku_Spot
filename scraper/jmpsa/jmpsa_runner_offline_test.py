@@ -49,6 +49,17 @@ def save_basic_parsed_step(run_folder, basic_parsed_result):
   print("Saving basic_records file path count to manifest")
   jmpsa_storage.update_manifest(run_folder, parse_save_result["manifest_update"])
 
+def save_raw_details_step(run_folder, prefectural_id, fetch_details_result):
+  print("Saving fetch results to manifest")
+  jmpsa_storage.update_manifest(run_folder, fetch_details_result["manifest_update"])
+
+  print("Saving detail records to detail_cache")
+  fetched_details_save_result = jmpsa_storage.save_details_html(prefectural_id, fetch_details_result["data"])
+
+  print("Saving details_cache file paths to manifest")
+  jmpsa_storage.update_manifest(run_folder, fetched_details_save_result["manifest_update"])
+
+
 
 def save_check_detail_step(run_folder, check_result):
   jmpsa_storage.update_manifest(run_folder, check_result["manifest_update"])
@@ -97,10 +108,11 @@ def scrape(example_params):
     check_cached_result["data"]["stale"] +
     check_cached_result["data"]["missing"]
 )
-  fetch_details(spots_to_fetch)
-
+  fetch_details_result = fetch_details(spots_to_fetch)
+  print(f"{fetch_details_result["manifest_update"]}")
 
   # Function 9 -> Save/update raw html results in detail_cache/area13/p-62229.json
+  save_raw_details_step(run_folder, example_params["prefectural_id"], fetch_details_result)
 
   # Function 10 -> Parse the raw html with detail_parser
 

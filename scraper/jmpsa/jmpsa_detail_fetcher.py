@@ -15,11 +15,16 @@ def fetch_details(data):
     missing_html = []
     stale_html = []
 
+    test_counter = 0
+
     for spot in data:
+        test_counter += 1
+        if test_counter > 20:
+            break
         html = fetch_detail_html(spot)
-        fetched_at = timestamp
+        fetched_at = timestamp()
         spot["html"] = html
-        spot["fetched_at"] = timestamp
+        spot["fetched_at"] = timestamp()
         if spot["cache_status"] == "missing":
             missing_html.append(spot)
         else:
