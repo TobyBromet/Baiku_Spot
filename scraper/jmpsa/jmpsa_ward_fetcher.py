@@ -1,8 +1,6 @@
 import requests
-from bs4 import BeautifulSoup
 from pathlib import Path
 import re
-import time
 
 example_params = {
   "ward": "suginami",

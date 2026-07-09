@@ -1,6 +1,8 @@
 from pathlib import Path
-import datetime as dt
 import json
+from jmpsa_util import timestamp
+import datetime as dt
+
 
 example_params = {
   "ward": "suginami",
@@ -9,9 +11,6 @@ example_params = {
   "prefectural_id": 13,
   "section": "杉並区"
 }
-
-def timestamp():
-    return dt.datetime.now().strftime("%Y-%m-%d_%H:%M:%S%Z%z")
 
 def create_run_folder(params): 
 
@@ -81,24 +80,32 @@ def save_parsed_json(path, data):
     return {"manifest_update": { "files": {"basic_records": f"{file_path}"}}}
 
 def check_cached_details(prefectural_id, details_search_array):
-    folder_path = Path(f"../output/jmpsa/detail_cache/area{prefectural_id}")
+    folder_path = Path(f"../output/jmpsa/parsed_details/area{prefectural_id}")
     print(folder_path)
     if not folder_path.is_dir():
         print("No details found")
+        for spot in details_search_array:
+            spot["cache_status"] = "missing"
+
         manifest_update = {
             "detail_cache": {
                 "existing_fresh": 0,
                 "existing_stale": 0,
                 "missing": len(details_search_array)
             }}
+        data = {
+            "fresh": [],
+            "stale": [], 
+            "missing": details_search_array
+        }
+        return {"data": data, "manifest_update": manifest_update}
 
-        return {"data": {"missing": details_search_array}, "manifest_update": manifest_update }
     else:
         fresh = []
         stale = []
         missing = []
         for spot in details_search_array:
-            file_path = Path(f"../output/jmpsa/detail_cache/area{prefectural_id}/{spot["detail_id"]}.json")
+            file_path = Path(f"../output/jmpsa/parsed_details/area{prefectural_id}/{spot['detail_id']}.json")
             if file_path.is_file():
                 with open(file_path, "r", encoding="utf-8") as file:
                     details = json.load(file)
@@ -106,9 +113,12 @@ def check_cached_details(prefectural_id, details_search_array):
                     time_since_fetch = dt.datetime.now().astimezone() - fetched_at
                     if time_since_fetch.days > 7:
                         stale.append(spot)
+                        spot["cache_status"] = "stale"
                     else:
                         fresh.append(spot)
+                        spot["cache_status"] = "fresh"
             else:
+                spot["cache_status"] = "missing"
                 missing.append(spot)
 
         manifest_update = {

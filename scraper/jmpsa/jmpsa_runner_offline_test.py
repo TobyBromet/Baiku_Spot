@@ -8,6 +8,7 @@ import jmpsa_storage
 import jmpsa_ward_fetcher
 import jmpsa_ward_parser
 import jmpsa_util
+from jmpsa_detail_fetcher import fetch_details
 
 example_params = {
   "ward": "suginami_test",
@@ -33,6 +34,21 @@ def save_raw_html_step(run_folder, html):
   print(f"{save_result["manifest_update"]}")
   print("")
   jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
+
+def save_basic_parsed_step(run_folder, basic_parsed_result):
+  # This basically saves the total number of spots parsed.
+  print("Saving parsed count to manifest")
+  jmpsa_storage.update_manifest(run_folder, basic_parsed_result["manifest_update"])
+
+  # This actually saves the parsed spots to /parsed/basic_records.json
+  print("Saving basic_records to file path")
+  parse_save_result = jmpsa_storage.save_parsed_json(run_folder, basic_parsed_result["data"])
+
+  # This saves the save result to the manifest json - updating the filepath
+  print(f"{parse_save_result["manifest_update"]}")
+  print("Saving basic_records file path count to manifest")
+  jmpsa_storage.update_manifest(run_folder, parse_save_result["manifest_update"])
+
 
 def save_check_detail_step(run_folder, check_result):
   jmpsa_storage.update_manifest(run_folder, check_result["manifest_update"])
@@ -60,20 +76,13 @@ def scrape(example_params):
 
   #Test function 5 -> returns: {"data": parking_spots_array, "manifest_update": }
   example_parsed_objects_result = jmpsa_ward_parser.ward_parser(example_ward_html, example_params)
-  print("Parsed parking spots and returned formatted data.")
-  print(f"{example_parsed_objects_result["manifest_update"]}")
-  jmpsa_storage.update_manifest(run_folder, example_parsed_objects_result["manifest_update"])
 
   # Test Function 6 -> Save the parsed dict
-  parse_save_result = jmpsa_storage.save_parsed_json(run_folder, example_parsed_objects_result["data"])
-  print(f"{parse_save_result["manifest_update"]}")
-  print("Saving manifest")
-  jmpsa_storage.update_manifest(run_folder, parse_save_result["manifest_update"])
+  save_basic_parsed_step(run_folder, example_parsed_objects_result)
 
   # Function 7 -> Check detail_cache for previously cached records
   # Then return stale or unfetched records to runner.
   basic_records_parsed = example_parsed_objects_result["data"]
-  # print(basic_records_parsed)
   details_search_array = jmpsa_util.create_details_search_array(basic_records_parsed)
   print(details_search_array[:2])
 
@@ -81,7 +90,15 @@ def scrape(example_params):
   print(f"{check_cached_result["manifest_update"]}")
   save_check_detail_step(run_folder, check_cached_result)
 
+  print(f"{check_cached_result["data"]}")
+
   # Function 8 -> Send returned records to detail_fetcher and receive raw html
+  spots_to_fetch = (
+    check_cached_result["data"]["stale"] +
+    check_cached_result["data"]["missing"]
+)
+  fetch_details(spots_to_fetch)
+
 
   # Function 9 -> Save/update raw html results in detail_cache/area13/p-62229.json
 

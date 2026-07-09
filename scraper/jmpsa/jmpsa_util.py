@@ -1,4 +1,5 @@
 from pathlib import Path
+import datetime as dt
 
 
 def create_details_search_array(basic_records_parsed):
@@ -13,3 +14,6 @@ def create_details_search_array(basic_records_parsed):
     details_check_array.append(spot_ids)
 
   return details_check_array
+
+def timestamp():
+  return dt.datetime.now().strftime("%Y-%m-%d_%H:%M:%S%Z%z")
