@@ -86,7 +86,6 @@ def check_cached_details(prefectural_id, details_search_array):
     if not folder_path.is_dir():
         print("No details found")
         manifest_update = {
-            "updated_at": timestamp,
             "detail_cache": {
                 "existing_fresh": 0,
                 "existing_stale": 0,
@@ -94,6 +93,7 @@ def check_cached_details(prefectural_id, details_search_array):
             }}
 
         return {"data": details_search_array, "manifest_update": manifest_update }
+    
 
 def update_manifest(path, manifest_update):
     manifest_file = Path(f"{path}/manifest.json")

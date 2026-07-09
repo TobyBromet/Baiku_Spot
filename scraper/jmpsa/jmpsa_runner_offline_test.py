@@ -28,6 +28,9 @@ example_ward_html = Path(
       "../output/jmpsa/runs/2026-07-07/185201_tokyo_suginami_weekly/raw_search_html/combined.html"
   ).read_text(encoding="utf-8")
 
+def save_check_detail_step(run_folder, check_result):
+  jmpsa_storage.update_manifest(run_folder, check_result["manifest_update"])
+
 
 def scrape(example_params):
 
@@ -72,7 +75,9 @@ def scrape(example_params):
   details_search_array = jmpsa_util.create_details_search_array(basic_records_parsed)
   print(details_search_array[:2])
 
-  jmpsa_storage.check_cached_details(example_params["prefectural_id"], details_search_array)
+  check_cached_result = jmpsa_storage.check_cached_details(example_params["prefectural_id"], details_search_array)
+  print(f"{check_cached_result["manifest_update"]}")
+  save_check_detail_step(run_folder, check_cached_result)
 
   # Function 8 -> Send returned records to detail_fetcher and receive raw html
 
