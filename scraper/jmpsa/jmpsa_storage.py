@@ -100,7 +100,7 @@ def save_details_html(prefectural_id, spot_array):
         file_path.write_text(json.dumps(spot, ensure_ascii=False, indent=2), encoding="utf-8")
 
     manifest_update = { 
-        "files": {"raw_detail_files": raw_detail_files},
+        "updated_raw_detail_files": raw_detail_files,
         "counts": {"details_saved": len(raw_detail_files)},
         "detail_cache": {"saved": len(raw_detail_files)}
     }

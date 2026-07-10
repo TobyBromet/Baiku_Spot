@@ -9,6 +9,7 @@ import jmpsa_ward_fetcher
 import jmpsa_ward_parser
 import jmpsa_util
 from jmpsa_detail_fetcher import fetch_details
+from jmpsa_detail_parser import parse_details
 
 example_params = {
   "ward": "suginami_test",
@@ -115,6 +116,7 @@ def scrape(example_params):
   save_raw_details_step(run_folder, example_params["prefectural_id"], fetch_details_result)
 
   # Function 10 -> Parse the raw html with detail_parser
+  parsed_details_result = parse_details(fetch_details_result["data"])
 
   # Function 11 -> Save/update parsed record pages under parsed_details/details.jsonl
 
