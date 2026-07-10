@@ -24,9 +24,11 @@ def seperate_detail_rows(html):
     return html.find_all(class_='p-parking-detail-table-tr')
 
 def find_coordinates(html):
-    iframe = html.find("iframe")
+    iframe = html.find("iframe", src=lambda src: src and "maps/embed/v1/place" in src)
+    print(iframe)
     if iframe:
-        src_text = iframe.get("src")
+        src_text = iframe.get("src", "maps")
+        print(src_text)
         match = re.search(r"q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)", src_text)
         print(f"{match}")
 
