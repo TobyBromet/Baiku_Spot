@@ -48,6 +48,14 @@ def find_price(html):
     price = price_div.get("p-parking-prefecture-table-txt")
     return price
 
+def get_row_data(row):
+    key = row.find(class_="p-parking-detail-table-ttl").text
+    value = row.find(class_="p-parking-detail-table-txt").text
+    return {
+        "key": key,
+        "value": value
+    }
+
 def parse_details(spot_array):
 
     print(f"{spot_array[1]}")
@@ -60,8 +68,15 @@ def parse_details(spot_array):
         print(html)
 
         detail_rows = seperate_detail_rows(html)
+        row_data_hash = {}
+
         for row in detail_rows: 
             print("Row found")
+            row_data = get_row_data(row)
+            key = row_data["key"]
+            value = row_data["value"]
+            row_data_hash[f"{key}"]: f"{value}"
+            print(row_data)
 
         # Returns in an dict with string values E.g. {"latitude": "32.32109", "longitude": "23.104867" }
         coordinates = find_coordinates(html)
