@@ -58,13 +58,15 @@ def parse_details(spot_array):
         detail_data["latitude"] = coordinates["latitude"]
         detail_data["longitude"] = coordinates["longitude"]
 
+
         parsed_spot_dict = {
             "name": find_name(html),
             "area_id": spot["area_id"],
             "detail_id": spot["detail_id"],
-            "parking_spot_url": spot["source_url"],
+            "source_url": spot["source_url"],
             "enriched": True,
             "parsed_at": timestamp(),
+            "fetched_at": spot["fetched_at"],
             "detail_data": detail_data
         }
         
@@ -73,7 +75,7 @@ def parse_details(spot_array):
 
     manifest_update = {
         "counts": {
-            "detail_parsed": len(parsed_detail_result_array),
+            "details_parsed": len(parsed_detail_result_array),
         }
     }
     

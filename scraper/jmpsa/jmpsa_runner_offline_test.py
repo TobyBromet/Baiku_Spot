@@ -60,6 +60,17 @@ def save_raw_details_step(run_folder, prefectural_id, fetch_details_result):
   print("Saving details_cache file paths to manifest")
   jmpsa_storage.update_manifest(run_folder, fetched_details_save_result["manifest_update"])
 
+def save_parsed_details_step(run_folder, prefectural_id, parsed_details_result):
+  print("Saving parsed details step to manifest")
+  jmpsa_storage.update_manifest(run_folder, parsed_details_result["manifest_update"])
+
+  print("Saving parsed detail records to parsed_details")
+  parsed_details_saved_result = jmpsa_storage.save_details_parsed_json(prefectural_id, parsed_details_result["data"])
+  print("Saving parsed_details file paths to manifest")
+  jmpsa_storage.update_manifest(run_folder, parsed_details_saved_result["manifest_update"])
+
+
+
 
 
 def save_check_detail_step(run_folder, check_result):
@@ -117,6 +128,8 @@ def scrape(example_params):
   parsed_details_result = parse_details(fetch_details_result["data"])
 
   # Function 11 -> Save/update parsed record pages under parsed_details/details.jsonl
+  save_parsed_details_step(run_folder, example_params["prefectural_id"], parsed_details_result)
+
 
 scrape(example_params)
 

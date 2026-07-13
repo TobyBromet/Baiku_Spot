@@ -16,4 +16,4 @@ def create_details_search_array(basic_records_parsed):
   return details_check_array
 
 def timestamp():
-  return dt.datetime.now().strftime("%Y-%m-%d_%H:%M:%S%Z%z")
+    return dt.datetime.now().astimezone().isoformat(timespec="seconds")

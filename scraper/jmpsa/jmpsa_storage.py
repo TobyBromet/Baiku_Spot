@@ -166,7 +166,7 @@ def check_cached_details(prefectural_id, details_search_array):
 
 def save_details_parsed_json(prefectural_id, spot_array):
     folder_path = Path(f"../output/jmpsa/parsed_details/area{prefectural_id}")
-    print(f"Saving {len(spot_array)} parsed detail file to {folder_path.text}")
+    print(f"Saving {len(spot_array)} parsed detail file to {str(folder_path)}")
     folder_path.mkdir(parents=True, exist_ok=True)
     
     parsed_detail_files = []
@@ -181,7 +181,7 @@ def save_details_parsed_json(prefectural_id, spot_array):
             "area_id": spot["area_id"],
             "detail_id": spot["detail_id"],
             "path": str(file_path),
-            "source_url": spot["source_url"]
+            "source_url": spot["source_url"],
         }
 
     manifest_update = { 
