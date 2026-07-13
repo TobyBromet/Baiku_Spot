@@ -164,6 +164,35 @@ def check_cached_details(prefectural_id, details_search_array):
         return {"data": data, "manifest_update": manifest_update}
     
 
+def save_details_parsed_json(prefectural_id, spot_array):
+    folder_path = Path(f"../output/jmpsa/parsed_details/area{prefectural_id}")
+    print(f"Saving {len(spot_array)} parsed detail file to {folder_path.text}")
+    folder_path.mkdir(parents=True, exist_ok=True)
+    
+    parsed_detail_files = []
+
+    for spot in spot_array:
+        file_path = Path(f"{folder_path}/{spot['detail_id']}.json")
+        spot["parsed_details_saved_at"] = timestamp()
+
+        file_path.write_text(json.dumps(spot, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        parsed_detail_manifest_data = {
+            "area_id": spot["area_id"],
+            "detail_id": spot["detail_id"],
+            "path": str(file_path),
+            "source_url": spot["source_url"]
+        }
+
+    manifest_update = { 
+        "updated_parsed_detail_files": parsed_detail_files,
+        "counts": {"parsed_details_saved": len(parsed_detail_files)},
+        "detail_cache": {"parsed_saved": len(parsed_detail_files)}
+    }
+
+    return {"manifest_update": manifest_update}
+
+
 def update_manifest(path, manifest_update):
     manifest_file = Path(f"{path}/manifest.json")
     print(manifest_file)
@@ -217,7 +246,8 @@ example_manifest = {
       "fetches_from_stale": 13,
       "fetches_from_missing": 174,
       "reused_fresh": 99,
-      "saved": 187
+      "saved": 187,
+      "parsed_saved": 908
   },
   
   "raw_detail_files": [

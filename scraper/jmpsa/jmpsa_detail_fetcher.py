@@ -31,9 +31,16 @@ def fetch_details(data):
             stale_html.append(spot)
 
     manifest_update = {
-        "fetched": len(missing_html) + len(stale_html),
-        "fetches_from_stale": len(stale_html),
-        "fetches_from_missing": len(missing_html)
+        "detail_cache": {
+            "fetched": len(missing_html) + len(stale_html),
+            "fetches_from_stale": len(stale_html),
+            "fetches_from_missing": len(missing_html)
+        },
+
+        "counts": {
+            "details_found": len(missing_html) + len(stale_html)
+        }
+        
     }
 
     return {"data": (missing_html + stale_html), "manifest_update": manifest_update }
