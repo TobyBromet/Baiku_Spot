@@ -107,6 +107,37 @@ def save_details_html(prefectural_id, spot_array):
 
     return {"manifest_update": manifest_update}
 
+    
+def save_details_parsed_json(prefectural_id, spot_array):
+    folder_path = Path(f"../output/jmpsa/parsed_details/area{prefectural_id}")
+    print(f"Saving {len(spot_array)} parsed detail file to {str(folder_path)}")
+    folder_path.mkdir(parents=True, exist_ok=True)
+    
+    parsed_detail_files = []
+
+    for spot in spot_array:
+        file_path = Path(f"{folder_path}/{spot['detail_id']}.json")
+        spot["parsed_details_saved_at"] = timestamp()
+
+        file_path.write_text(json.dumps(spot, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        parsed_detail_manifest_data = {
+            "area_id": spot["area_id"],
+            "detail_id": spot["detail_id"],
+            "path": str(file_path),
+            "source_url": spot["source_url"],
+        }
+
+        parsed_detail_files.append(parsed_detail_manifest_data)
+
+    manifest_update = { 
+        "updated_parsed_detail_files": parsed_detail_files,
+        "counts": {"parsed_details_saved": len(parsed_detail_files)},
+        "detail_cache": {"parsed_saved": len(parsed_detail_files)}
+    }
+
+    return {"manifest_update": manifest_update}
+
 def check_cached_details(prefectural_id, details_search_array):
     folder_path = Path(f"../output/jmpsa/parsed_details/area{prefectural_id}")
     print(folder_path)
@@ -162,35 +193,7 @@ def check_cached_details(prefectural_id, details_search_array):
         }
 
         return {"data": data, "manifest_update": manifest_update}
-    
 
-def save_details_parsed_json(prefectural_id, spot_array):
-    folder_path = Path(f"../output/jmpsa/parsed_details/area{prefectural_id}")
-    print(f"Saving {len(spot_array)} parsed detail file to {str(folder_path)}")
-    folder_path.mkdir(parents=True, exist_ok=True)
-    
-    parsed_detail_files = []
-
-    for spot in spot_array:
-        file_path = Path(f"{folder_path}/{spot['detail_id']}.json")
-        spot["parsed_details_saved_at"] = timestamp()
-
-        file_path.write_text(json.dumps(spot, ensure_ascii=False, indent=2), encoding="utf-8")
-
-        parsed_detail_manifest_data = {
-            "area_id": spot["area_id"],
-            "detail_id": spot["detail_id"],
-            "path": str(file_path),
-            "source_url": spot["source_url"],
-        }
-
-    manifest_update = { 
-        "updated_parsed_detail_files": parsed_detail_files,
-        "counts": {"parsed_details_saved": len(parsed_detail_files)},
-        "detail_cache": {"parsed_saved": len(parsed_detail_files)}
-    }
-
-    return {"manifest_update": manifest_update}
 
 
 def update_manifest(path, manifest_update):
