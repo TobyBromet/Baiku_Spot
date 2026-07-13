@@ -102,8 +102,6 @@ def scrape(example_params):
   print(f"{check_cached_result["manifest_update"]}")
   save_check_detail_step(run_folder, check_cached_result)
 
-  print(f"{check_cached_result["data"]}")
-
   # Function 8 -> Send returned records to detail_fetcher and receive raw html
   spots_to_fetch = (
     check_cached_result["data"]["stale"] +

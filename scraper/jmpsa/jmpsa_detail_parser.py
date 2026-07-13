@@ -2,6 +2,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 import re
 import json
+from jmpsa_util import timestamp
 
 def parse_page(html):
     return BeautifulSoup(html, 'html.parser')
@@ -11,12 +12,9 @@ def seperate_detail_rows(html):
 
 def find_coordinates(html):
     iframe = html.find("iframe", src=lambda src: src and "maps/embed/v1/place" in src)
-    print(iframe)
     if iframe:
         src_text = iframe.get("src", "maps")
-        print(src_text)
         match = re.search(r"q=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)", src_text)
-        print(f"{match}")
 
         if match:
             return {
@@ -37,41 +35,41 @@ def get_row_data(row):
         "value": value
     }
 
-def parse_details(spot_array):
+def find_name(html):
+    return html.find('h2').text
 
-    print(f"{spot_array[1]}")
+def parse_details(spot_array):
 
     parsed_detail_result_array = []
     
     for spot in spot_array:
         html = parse_page(spot["html"])
 
-        print(html)
-
         detail_rows = seperate_detail_rows(html)
+        print(f"{len(detail_rows)} rows found")
         detail_data = {}
 
         for row in detail_rows: 
-            print("Row found")
             row_data = get_row_data(row)
             detail_data[row_data["key"]] = row_data["value"]
-            print(row_data)
 
         # Returns in an dict with string values E.g. {"latitude": "32.32109", "longitude": "23.104867" }
         coordinates = find_coordinates(html)
         detail_data["latitude"] = coordinates["latitude"]
         detail_data["longitude"] = coordinates["longitude"]
-        print(coordinates)
 
         parsed_spot_dict = {
-            "parking_spot_url": spot["source_url"],
+            "name": find_name(html),
             "area_id": spot["area_id"],
             "detail_id": spot["detail_id"],
+            "parking_spot_url": spot["source_url"],
             "enriched": True,
+            "parsed_at": timestamp(),
             "detail_data": detail_data
         }
         
         parsed_detail_result_array.append(parsed_spot_dict)
+        print(parsed_spot_dict)
 
     manifest_update = {
         "counts": {
