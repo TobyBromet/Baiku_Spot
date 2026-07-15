@@ -43,10 +43,10 @@ def create_manifest(run_folder, params):
         "params": params,
         "files": {},
         "detail_cache": {},
-        "raw_detail_files": [],
-        "parsed_detail_files": [],
         "counts": {},
-        "errors": []
+        "errors": [],
+        "raw_detail_files": [],
+        "parsed_detail_files": []
     }
 
     file_path = Path(f"{run_folder}/manifest.json")
@@ -248,9 +248,8 @@ example_manifest = {
       "fetched": 187,
       "fetches_from_stale": 13,
       "fetches_from_missing": 174,
-      "reused_fresh": 99,
       "saved": 187,
-      "parsed_saved": 908
+      "parsed_saved": 187
   },
   
   "raw_detail_files": [
