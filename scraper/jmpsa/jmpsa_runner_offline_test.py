@@ -10,6 +10,7 @@ import jmpsa_ward_parser
 import jmpsa_util
 from jmpsa_detail_fetcher import fetch_details
 from jmpsa_detail_parser import parse_details
+from jmpsa_enricher import enrich_run_records
 
 example_params = {
   "ward": "suginami_test",
@@ -129,6 +130,9 @@ def scrape(example_params):
 
   # Function 11 -> Save/update parsed record pages under parsed_details/details.jsonl
   save_parsed_details_step(run_folder, example_params["prefectural_id"], parsed_details_result)
+
+  # Function 12 -> start run enricher
+  enrich_run_records(run_folder)
 
 
 scrape(example_params)
