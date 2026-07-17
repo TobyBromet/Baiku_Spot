@@ -3,6 +3,8 @@
 # 2) If there is a match, then combine the two jsons into a new enriched_records.json
 # 3) Then we pass (only the enriched?) entries to the transformer
 
+import re
+
 example_enriched_array = [
   {
     "detail_id": "p-65423",
@@ -4575,16 +4577,67 @@ for spot in example_enriched_array:
 print(data_fields)
 print(f"{len(data_fields)} fields found!")
 
+def check_parking_type(value):
+    if "時間貸" in value:
+        return "hourly"
+    if "月極" in value:
+        return "monthly"
+    else:
+        return "unknown"
 
+def check_open_hours(value):
+    if "24時間" in value:
+        return "24H"
+    if "00:00～23:59" in value:
+        return "24H"
+    else:
+        return "value"
+
+def check_closed_days(value):
+    if "年中無休" or "無休" in value:
+        return "None"
+    else:
+        return value
+
+def check_capacity(value):
+    cleaned = re.sub(r'[^\d]', '', value)
+    return cleaned
+
+def normalise_english_date(value):
+    characters = list(value)
+    year = value.split("年")[0]
+    month = value.split("年")[1].split("月")[0]
+    day = value.split("月")[1].strip("日")
+    return f"{day}/{month}/{year}"
 
 for spot in example_enriched_array:
+    details = spot["detail_data"]
     normalised_spot = {
         "detail_id": spot["detail_id"],
         "source_url": spot["source_url"],
         "parking_type": spot["parking_type"],
         "enriched": spot["enriched"],
-        "latitude": spit["basic_data"]["latitude"],
-        "longitude": spit["basic_data"]["longitude"],
+        "latitude": spot["basic_data"]["latitude"],
+        "longitude": spot["basic_data"]["longitude"],
+
+        "address": { 
+            "jp": details["address"],
+            "en": details["address"],
+        },
+
+        "closed_days": {
+            "jp": details["closed_days_text"],
+            "en": check_closed_days(details["closed_days_text"]),
+        },
+
+        "capacity": check_capacity(details["capacity_text"]),
+        "parking_type": check_parking_type(details["parking_type"]),
+        "opening_hours": check_open_hours(details["opening_hours_text"]),
+        "listing_last_updated": {
+            "jp": details["source_last_updated_text"],
+            "en": normalise_english_date(details["source_last_updated_text"])
+        },
+
     }
 
 
@@ -4603,16 +4656,16 @@ example_spot: {
       "longitude": "139.62937151845506"
     },
     "detail_data": {
-      "所在地": "東京都杉並区成田東5丁目7-9",
-      "駐車場形態": "時間貸",
-      "定休日": "なし（詳細は備考のURLのリンク先をご確認ください）",
-      "利用可能時間": "00:00～23:59",
-      "料金（時間貸）": "15分80円 当日最大800円",
-      "収容台数": "1台",
-      "車両制限": "排気量による制限はありません。詳細はリンク先をご確認ください。",
-      "備考": "▼ご利用の際は駐車場予約サービス「akippa」のサイトよりご予約ください。https://www.akippa.com/parking/6dc6591c7575fbbabdebb118cd67bdc0?utm_source=jmpsa&utm_medium=referral&utm_campaign=jmpsa",
-      "管理会社": "akippa株式会社",
-      "最終更新日": "2026年7月1日",
+      "address": "東京都杉並区成田東5丁目7-9",
+      "parking_type_raw": "時間貸",
+      "closed_days_text": "なし（詳細は備考のURLのリンク先をご確認ください）",
+      "opening_hours_text": "00:00～23:59",
+      "hourly_price_text": "15分80円 当日最大800円",
+      "capacity_text": "1台",
+      "vehicle_restrictions_text": "排気量による制限はありません。詳細はリンク先をご確認ください。",
+      "notes": "▼ご利用の際は駐車場予約サービス「akippa」のサイトよりご予約ください。https://www.akippa.com/parking/6dc6591c7575fbbabdebb118cd67bdc0?utm_source=jmpsa&utm_medium=referral&utm_campaign=jmpsa",
+      "operator_name": "akippa株式会社",
+      "source_last_updated_text": "2026年7月1日",
       "latitude": "35.69924254633879",
       "longitude": "139.62937151845506"
     }
