@@ -84,13 +84,16 @@ def ward_parser(html, params):
             "area_id": area_id,
             "source_url": parking_spot_url,
             "parking_type": f"{params.get('query_type')}",
-            "name": name,
-            "reservation": reservation,
-            "latitude": latitude,
-            "longitude": longitude,
-            "price": price,
-            "enriched": False
-        }
+            "enriched": False,
+
+            "basic_data": {
+                "name": name,
+                "price": price,
+                "reservation": reservation,
+                "latitude": latitude,
+                "longitude": longitude,
+                }
+            }
 
         parking_spots_array.append(spot_dict)
 
