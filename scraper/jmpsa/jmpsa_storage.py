@@ -194,6 +194,14 @@ def check_cached_details(prefectural_id, details_search_array):
 
         return {"data": data, "manifest_update": manifest_update}
 
+def save_enriched(file_path, data):
+    folder_path = Path(f"{file_path}/enriched")
+    folder_path.mkdir(parents=True, exist_ok=True)
+
+    file_path = Path(f"{folder_path}/enriched_records.json")
+    file_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    return {"manifest_update": { "files": {"enriched_records": f"{file_path}"}}}
 
 
 def update_manifest(path, manifest_update):

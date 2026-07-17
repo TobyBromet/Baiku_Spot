@@ -70,13 +70,18 @@ def save_parsed_details_step(run_folder, prefectural_id, parsed_details_result):
   print("Saving parsed_details file paths to manifest")
   jmpsa_storage.update_manifest(run_folder, parsed_details_saved_result["manifest_update"])
 
-
-
-
-
 def save_check_detail_step(run_folder, check_result):
   jmpsa_storage.update_manifest(run_folder, check_result["manifest_update"])
 
+def save_enriched_data_step(run_folder, enriched_data_result):
+  print("Saving enriched data result to manifest")
+  jmpsa_storage.update_manifest(run_folder, enriched_data_result["manifest_update"])
+
+  print("Saving enriched parking spot records to run folder")
+  save_result = jmpsa_storage.save_enriched(run_folder, enriched_data_result["data"])
+
+  print("Saving enriched parking file location to manifest")
+  jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
 
 def scrape(example_params):
 
@@ -132,7 +137,9 @@ def scrape(example_params):
   save_parsed_details_step(run_folder, example_params["prefectural_id"], parsed_details_result)
 
   # Function 12 -> start run enricher
-  enrich_run_records(run_folder)
+  enrich_result = enrich_run_records(run_folder)
+
+  save_enriched_data_step(run_folder, enrich_result)
 
 
 scrape(example_params)

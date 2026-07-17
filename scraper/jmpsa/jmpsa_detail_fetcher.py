@@ -19,7 +19,7 @@ def fetch_details(data):
 
     for spot in data:
         test_counter += 1
-        if test_counter > 3:
+        if test_counter > 1:
             break
         html = fetch_detail_html(spot)
         fetched_at = timestamp()
