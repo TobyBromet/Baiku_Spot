@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup
 import re
 import json
 from jmpsa_util import timestamp
+from jmpsa_util import convert_jp_key_to_en
 
 def parse_page(html):
     return BeautifulSoup(html, 'html.parser')
@@ -30,6 +31,7 @@ def find_coordinates(html):
 def get_row_data(row):
     key = row.find(class_="p-parking-detail-table-ttl").text
     value = row.find(class_="p-parking-detail-table-txt").text
+    key = convert_jp_key_to_en(key)
     return {
         "key": key,
         "value": value

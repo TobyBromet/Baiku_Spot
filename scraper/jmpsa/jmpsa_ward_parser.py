@@ -83,6 +83,7 @@ def ward_parser(html, params):
             "detail_id": detail_id,
             "area_id": area_id,
             "source_url": parking_spot_url,
+            "link_url": f"https://www.jmpsa.or.jp/{parking_spot_url}",
             "parking_type": f"{params.get('query_type')}",
             "enriched": False,
 

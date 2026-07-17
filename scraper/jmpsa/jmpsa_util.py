@@ -17,3 +17,23 @@ def create_details_search_array(basic_records_parsed):
 
 def timestamp():
     return dt.datetime.now().astimezone().isoformat(timespec="seconds")
+
+DETAIL_KEY_MAP = {
+  "所在地": "address",
+  "駐車場形態": "parking_type_raw",
+  "定休日": "closed_days_text",
+  "利用可能時間": "opening_hours_text",
+  "料金（時間貸）": "hourly_price_text",
+  "料金（月極）": "monthly_price_text",
+  "収容台数": "capacity_text",
+  "車両制限": "vehicle_restrictions_text",
+  "備考": "notes",
+  "管理会社": "operator_name",
+  "最終更新日": "source_last_updated_text",
+  "TEL": "phone_number",
+  "latitude": "latitude",
+  "longitude": "longitude",
+  }
+
+def convert_jp_key_to_en(key):
+  return DETAIL_KEY_MAP.get(key, key)
