@@ -39,7 +39,7 @@ def find_reservation_required(name):
 
 def find_price(html):
     price_div = html.find_all(class_='p-parking-prefecture-table-txt-box')[1]
-    price = price_div.get("p-parking-prefecture-table-txt")
+    price = price_div.find(class_="p-parking-prefecture-table-txt").get_text(strip=True)
     return price
 
 def find_coordinates(html):
@@ -73,7 +73,7 @@ def ward_parser(html, params):
         detail_id = find_detail_id(f"{parking_spot_url}")
         name = find_name(html)
         address = find_address(html)
-        reservation_required = find_reservation_required(name)
+        reservation = find_reservation_required(name)
         coordinates = find_coordinates(html)
         latitude = coordinates["latitude"]
         longitude = coordinates["longitude"]

@@ -9,7 +9,7 @@ def create_details_search_array(basic_records_parsed):
     spot_ids = {
       "detail_id": parking_spot["detail_id"],
       "area_id": parking_spot["area_id"],
-      "source_url": parking_spot["parking_spot_url"]
+      "source_url": parking_spot["source_url"]
     }
     details_check_array.append(spot_ids)
 

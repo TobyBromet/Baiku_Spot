@@ -6,9 +6,9 @@
 from pathlib import Path
 import json
 
-def combine_record(record, detail_path)
+def combine_record(record, detail_path):
 
-    with open(detail_path, "r", encoding="utf-8") as json:
+    with open(detail_path, "r", encoding="utf-8") as file:
         parsed_details = json.load(file)
 
 
@@ -30,7 +30,7 @@ def enrich_run_records(run_folder):
             parsed_details_found += 1
             combine_record(record, parsed_detail_path)
 
-            spot["enriched"] = True
+            record["enriched"] = True
         else:
             parsed_details_missing += 1
     
