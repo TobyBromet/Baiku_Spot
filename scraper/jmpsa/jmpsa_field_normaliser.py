@@ -1,0 +1,90 @@
+
+
+
+
+"detail_data": {
+      "address": "東京都杉並区成田東5丁目7-9",
+      "parking_type_raw": "時間貸",
+      "closed_days_text": "なし（詳細は備考のURLのリンク先をご確認ください）",
+      "opening_hours_text": "00:00～23:59",
+      "hourly_price_text": "15分80円 当日最大800円",
+      "capacity_text": "1台",
+      "vehicle_restrictions_text": "排気量による制限はありません。詳細はリンク先をご確認ください。",
+      "notes": "▼ご利用の際は駐車場予約サービス「akippa」のサイトよりご予約ください。https://www.akippa.com/parking/6dc6591c7575fbbabdebb118cd67bdc0?utm_source=jmpsa&utm_medium=referral&utm_campaign=jmpsa",
+      "operator_name": "akippa株式会社",
+}
+
+"example_dict": {
+    "address": {
+        "jp": "東京都杉並区成田東5丁目7",
+        "en": "Tokyo, Shibuya City, .... "
+    },
+
+    "parking_type": {
+        "daily": True,
+        "monthly": False,
+        "raw_text": "時間貸"
+    },
+
+    "closed_days": {
+        "raw_text": "なし（詳細は備考のURLのリンク先をご確認ください）",
+        "holidays": False, 
+        "ai": True,
+        "confidence": 84,
+        "dates": [],
+        "eng": "AI powered summary",
+        "jp": "AI powered summary"
+        
+    },
+
+    "opening_hours": {
+        "raw_text": "00:00～23:59",
+        "confidence": 84,
+        "ai": True, 
+        "eng": "Open 24H", #Basically we can hard lock it to either 24H, or some other fixed date format. 
+        "jp": "24時間"
+    },
+
+    "price": {
+        "raw_text": "15分80円 当日最大800円",
+        "ai": True,
+        "confidence": 84,
+        "rules": [{
+            "amount": 80,
+            "unit": "JPY",
+            "duration_minutes": 15,
+            "time_window": null,
+            "label": "base_rate"
+        },
+        {
+            "amount": 800,
+            "unit": "JPY",
+            "duration": "same_day",
+            "label": "daily_max"
+        }],
+        "notes_en": "Offers free parking for first 30m",
+        "notes_jp": "Same as above but in Japanese."
+    },
+
+    "capacity": 1,
+
+    "restrictions": {
+        "raw_text": "排気量による制限はありません。詳細はリンク先をご確認ください。",
+        "confidence": 84,
+        "ai": True, 
+        "en": "AI powered text summary",
+        "jp": "AI powered summary"
+    },
+
+    "notes": {
+        "raw_text": 
+        "ai": True,
+        "confidence": 84,
+        "en": "AI powered summary",
+        "jp"; "AI powered summary"
+    }
+
+    "operator_name": "akippa株式会社",
+
+}
+
