@@ -1,4 +1,4 @@
-
+import re
 
 def normalise_parking_type(text):
 
@@ -12,6 +12,18 @@ def normalise_parking_type(text):
         return "monthly"
     else:
         return "unknown"
+
+def normalise_capacity(text):
+    
+    if not text:
+        return None
+
+    match = re.search(r"(\d+)\s*台", text)
+    if match:
+        return int(match.group(1))
+    else:
+        return None
+
 
 detail_data = {
       "address": "東京都杉並区成田東5丁目7-9",

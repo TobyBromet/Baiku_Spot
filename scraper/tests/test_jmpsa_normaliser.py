@@ -1,6 +1,8 @@
 import pytest
 
 from jmpsa.jmpsa_normaliser import normalise_parking_type
+from jmpsa.jmpsa_normaliser import normalise_capacity
+
 
 @pytest.mark.parametrize(
     ("raw_value", "expected"),
@@ -23,3 +25,22 @@ from jmpsa.jmpsa_normaliser import normalise_parking_type
 
 def test_normalise_parking_type(raw_value, expected):
     assert normalise_parking_type(raw_value) == expected
+
+@pytest.mark.parametrize(
+    ("raw_value", "expected"),
+    [
+        ("1台", 1),
+        ("5台", 5),
+        ("5 台", 5),
+        ("収容台数：12台", 12),
+        ("125cc以上 5台", 5),
+        ("126cc以上 2台", 2),
+        ("記載なし", None),
+        ("不明", None),
+        ("", None),
+        (None, None),
+    ],
+)
+
+def test_normalise_capacity(raw_value, expected):
+    assert normalise_capacity(raw_value) == expected
