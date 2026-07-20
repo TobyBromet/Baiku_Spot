@@ -1,5 +1,24 @@
 from ollama import chat
 
+example_note = """
+■屋根なし
+■路面アスファルト舗装
+■大型バイク駐車可能
+■車室サイズ：長さ230cm、幅100cm
+■事前予約が必要です
+
+【注意事項】
+夜間は入口ゲートが閉まる場合があります。ご利用前に必ずリンク先をご確認ください。
+
+【近隣施設】
+■環七通り　から徒歩2分
+■セブンイレブン 杉並和泉店　から徒歩3分
+■永福町駅　から徒歩6分
+
+詳細・ご予約は下記HPをご参照ください。
+https://example-parking.jp/parking/detail/987654
+"""
+
 NOTE_SUMMARY_SCHEMA = {
     "type": "object",
     "properties": {
@@ -29,7 +48,7 @@ EXAMPLE_INPUT_1 = """
     https://81989.jp/parking/detail/210263
     """
 
-EXAMPLE_OUPUT_1 = {
+EXAMPLE_OUTPUT_1 = {
     "en": [
         "Concrete paved surface.",
         "Large motorcycles can park here.",
@@ -82,10 +101,12 @@ def get_note_summary(note: str) -> dict:
     ]
 
     response = chat(
-        model="qwen3.5:9b", 
+        model="jmpsa-notes-summary", 
         messages=messages,
         format=NOTE_SUMMARY_SCHEMA,
         think=False)
 
-    print(response)
-    return json.loads(response.message.content)
+    print(response.message.content)
+    # return json.loads(response.message.content)
+
+get_note_summary(example_note)

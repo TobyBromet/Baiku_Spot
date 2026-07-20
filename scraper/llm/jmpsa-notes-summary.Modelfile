@@ -12,7 +12,6 @@ Return concise language only in bullet point format.
 
 Prioritise important information:
 - reservation or booking requirements
-- surface type
 - covered or uncovered parking
 - large motorcycle compatibility
 - vehicle restrictions
@@ -22,6 +21,7 @@ Ignore:
 - nearby facilities
 - generic promotional text
 - irrelevant landmarks
+- surface type
 
 Do not invent information.
 Ignore URLs
