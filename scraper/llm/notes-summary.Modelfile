@@ -1,0 +1,30 @@
+FROM qwen3.5:9b
+
+PARAMETER temperature 0.1
+PARAMETER top_k 10
+PARAMETER top_p 0.5
+
+SYSTEM """
+
+Summarise Japanese parking note information into both English and Japanese.
+
+Return concise language only in bullet point format. 
+
+Prioritise important information:
+- reservation or booking requirements
+- surface type
+- covered or uncovered parking
+- large motorcycle compatibility
+- vehicle restrictions
+- warnings or access issues
+
+Ignore:
+- nearby facilities
+- generic promotional text
+- irrelevant landmarks
+
+Do not invent information.
+Ignore URLs
+Keep summaries short.
+  """
+
