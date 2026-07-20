@@ -1,8 +1,19 @@
 
 
+def normalise_parking_type(text):
 
+    if not text:
+        return "unknown"
+    elif "時間貸" in text and "月極" in text:
+        return "mixed"
+    elif "時間貸" in text:
+        return "temporary"
+    elif "月極" in text:
+        return "monthly"
+    else:
+        return "unknown"
 
-"detail_data": {
+detail_data = {
       "address": "東京都杉並区成田東5丁目7-9",
       "parking_type_raw": "時間貸",
       "closed_days_text": "なし（詳細は備考のURLのリンク先をご確認ください）",
@@ -14,17 +25,13 @@
       "operator_name": "akippa株式会社",
 }
 
-"example_dict": {
+example_dict = {
     "address": {
         "jp": "東京都杉並区成田東5丁目7",
         "en": "Tokyo, Shibuya City, .... "
     },
 
-    "parking_type": {
-        "daily": True,
-        "monthly": False,
-        "raw_text": "時間貸"
-    },
+    "parking_type": "weekly",
 
     "closed_days": {
         "raw_text": "なし（詳細は備考のURLのリンク先をご確認ください）",
@@ -53,7 +60,7 @@
             "amount": 80,
             "unit": "JPY",
             "duration_minutes": 15,
-            "time_window": null,
+            "time_window": "09:00 - 17:00",
             "label": "base_rate"
         },
         {
@@ -77,12 +84,12 @@
     },
 
     "notes": {
-        "raw_text": 
+        "raw_text": "▼ご利用の際は駐車場予約サービス「akippa」のサイトよりご予約ください。https://www.akippa.com/parking/6dc6591c7575fbbabdebb118cd67bdc0?utm_source=jmpsa&utm_medium=referral&utm_campaign=jmpsa",
         "ai": True,
         "confidence": 84,
         "en": "AI powered summary",
-        "jp"; "AI powered summary"
-    }
+        "jp": "AI powered summary"
+    },
 
     "operator_name": "akippa株式会社",
 
