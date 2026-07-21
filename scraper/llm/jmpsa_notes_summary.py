@@ -61,16 +61,12 @@ NOTE_SUMMARY_SCHEMA = {
             ]
         },
         "notes_en": {
-            "anyOf": [
-                {"type": "array"},
-                {"type": "string"}
-            ]
+            "type": "array",
+            "items": {"type": "string"}
         },
         "notes_jp": {
-            "anyOf": [
-                {"type": "array"},
-                {"type": "string"}
-            ]
+            "type": "array",
+            "items": {"type": "string"}
         },
     },
     "required": [
@@ -99,36 +95,6 @@ EXAMPLE_INPUT_1 = """
     https://81989.jp/parking/detail/210263
     """
 
-EXAMPLE_OUTPUT_1 = {
-    "reservation_required": None,
-    "has_covered_parking": None,
-    "has_engine_restrictions": None,
-    "supports_large": True,
-    "dimensions_length_cm": None,
-    "dimensions_width_cm": None,
-    "notes_en": [],
-    "notes_jp": []
-}
-
-EXAMPLE_INPUT_2 = """
-    ▼ご利用の際は駐車場予約サービス「akippa」のサイトよりご予約ください。
-    https://www.akippa.com/parking/6dc6591c7575fbbabdebb118cd67bdc0?utm_source=jmpsa&utm_medium=referral&utm_campaign=jmpsa
-
-    排気量による制限はありません。
-    詳細はリンク先をご確認ください。
-    """
-
-EXAMPLE_OUTPUT_2 = {
-    "reservation_required": True,
-    "has_covered_parking": None,
-    "has_engine_restrictions": False,
-    "supports_large": None,
-    "dimensions_length_cm": None,
-    "dimensions_width_cm": None,
-    "notes_en": [],
-    "notes_jp": []
-}
-
 def get_note_summary(note: str) -> dict:
     start_time = time.perf_counter()
     print(" --- Beginning note summary ---")
@@ -138,14 +104,6 @@ def get_note_summary(note: str) -> dict:
             Return JSON matching this schema:
 
             {NOTE_SUMMARY_SCHEMA}
-
-            Examples:
-            {EXAMPLE_INPUT_1}
-            {EXAMPLE_OUTPUT_1}
-            ---
-            {EXAMPLE_INPUT_2}
-            {EXAMPLE_OUTPUT_2}
-            ...
 
             Now summarise this note:
             {note}
