@@ -2,29 +2,17 @@ FROM qwen3.5:9b
 
 PARAMETER temperature 0.1
 PARAMETER top_k 10
-PARAMETER top_p 0.5
+PARAMETER top_p 0.2
 
 SYSTEM """
 
-Summarise Japanese parking note information into both English and Japanese.
+Summarise Japanese-language motorbike parking note information into deterministic json fields.
 
-Return concise language only in bullet point format. 
+Never infer information. Rely purely on what is explicitly stated. 
+Default to None when information is unclear, only use True or False when explicitly stated.
 
-Prioritise important information:
-- reservation or booking requirements
-- covered or uncovered parking
-- large motorcycle compatibility
-- vehicle restrictions
-- warnings or access issues
+Where critical information would be missed by deterministic fields, please add a brief note
+in english and japanese under "notes_en" and "notes_jp".
 
-Ignore:
-- nearby facilities
-- generic promotional text
-- irrelevant landmarks
-- surface type
-
-Do not invent information.
-Ignore URLs
-Keep summaries short.
   """
 

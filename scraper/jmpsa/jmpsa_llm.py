@@ -1,4 +1,5 @@
 from ollama import chat
+import time
 
 example_note = """
 ■屋根なし
@@ -22,17 +23,67 @@ https://example-parking.jp/parking/detail/987654
 NOTE_SUMMARY_SCHEMA = {
     "type": "object",
     "properties": {
-        "en": {
-            "type": "array",
-            "items": {"type": "string"},
+        "reservation_required": {
+            "anyOf": [
+                {"type": "boolean"},
+                {"type": "null"}
+            ]
         },
-        "jp": {
-            "type": "array",
-            "items": {"type": "string"},
-        }
+        "covered_parking": {
+            "anyOf": [
+                {"type": "boolean"},
+                {"type": "null"}
+            ]
+        },
+        "has_engine_restrictions": {
+            "anyOf": [
+                {"type": "boolean"},
+                {"type": "null"}
+            ]
+        },
+        "supports_large_motorcycles": {
+            "anyOf": [
+                {"type": "boolean"},
+                {"type": "null"}
+            ]
+        },
+        "dimensions_length_cm": {
+            "anyOf": [
+                {"type": "integer"},
+                {"type": "null"}
+            ]
+        },
+        "dimensions_width_cm": {
+            "anyOf": [
+                {"type": "integer"},
+                {"type": "null"}
+            ]
+        },
+        "notes_en": {
+            "any0f": [
+                {"type": "string"},
+                {"type": "null"}
+            ]
+        },
+        "notes_jp": {
+            "any0f": [
+                {"type": "string"},
+                {"type": "null"}
+            ]
+        },
     },
-    "required": ["en", "jp"],
-    "additionalProperties": False,
+    "required": [
+        "reservation_required",
+        "covered_parking",
+        "has_engine_restrictions",
+        "supports_large_motorcycles",
+        "dimensions_length_cm",
+        "dimensions_width_cm",
+        "surface",
+        "notes_en",
+        "notes_jp",
+    ],
+    "additionalProperties": False
 }
 
 EXAMPLE_INPUT_1 = """
@@ -49,14 +100,14 @@ EXAMPLE_INPUT_1 = """
     """
 
 EXAMPLE_OUTPUT_1 = {
-    "en": [
-        "Concrete paved surface.",
-        "Large motorcycles can park here.",
-    ],
-    "jp": [
-        "路面はコンクリート舗装です。",
-        "大型バイク駐車可能です。",
-    ],
+    "reservation_required": None,
+    "has_covered_parking": None,
+    "has_engine_restrictions": None,
+    "supports_large": True,
+    "dimensions_length_cm": None,
+    "dimensions_width_cm": None,
+    "notes_en": [],
+    "notes_jp": []
 }
 
 EXAMPLE_INPUT_2 = """
@@ -68,17 +119,19 @@ EXAMPLE_INPUT_2 = """
     """
 
 EXAMPLE_OUTPUT_2 = {
-    "en": [
-        "Reservation required through akippa.",
-        "No engine restrictions.",
-    ],
-    "jp": [
-        "akippaでの予約が必要です。",
-        "排気量による制限はありません。",
-    ],
+    "reservation_required": True,
+    "has_covered_parking": None,
+    "has_engine_restrictions": False,
+    "supports_large": None,
+    "dimensions_length_cm": None,
+    "dimensions_width_cm": None,
+    "notes_en": [],
+    "notes_jp": []
 }
 
 def get_note_summary(note: str) -> dict:
+    start_time = time.perf_counter()
+    print(" --- Beginning note summary ---")
     messages = [{
          "role": "user",
          "content": f"""
@@ -107,6 +160,10 @@ def get_note_summary(note: str) -> dict:
         think=False)
 
     print(response.message.content)
+
+    end_time = time.perf_counter()
+    execution_time = end_time - start_time
+    print(f" ----- Duration: {execution_time}s -----")
     # return json.loads(response.message.content)
 
 get_note_summary(example_note)
