@@ -1,5 +1,6 @@
 from ollama import chat
 import time
+import json
 
 example_note = """
 ■屋根なし
@@ -29,7 +30,7 @@ NOTE_SUMMARY_SCHEMA = {
                 {"type": "null"}
             ]
         },
-        "covered_parking": {
+        "has_covered_parking": {
             "anyOf": [
                 {"type": "boolean"},
                 {"type": "null"}
@@ -41,7 +42,7 @@ NOTE_SUMMARY_SCHEMA = {
                 {"type": "null"}
             ]
         },
-        "supports_large_motorcycles": {
+        "supports_large": {
             "anyOf": [
                 {"type": "boolean"},
                 {"type": "null"}
@@ -60,26 +61,25 @@ NOTE_SUMMARY_SCHEMA = {
             ]
         },
         "notes_en": {
-            "any0f": [
-                {"type": "string"},
-                {"type": "null"}
+            "anyOf": [
+                {"type": "array"},
+                {"type": "string"}
             ]
         },
         "notes_jp": {
-            "any0f": [
-                {"type": "string"},
-                {"type": "null"}
+            "anyOf": [
+                {"type": "array"},
+                {"type": "string"}
             ]
         },
     },
     "required": [
         "reservation_required",
-        "covered_parking",
+        "has_covered_parking",
         "has_engine_restrictions",
-        "supports_large_motorcycles",
+        "supports_large",
         "dimensions_length_cm",
         "dimensions_width_cm",
-        "surface",
         "notes_en",
         "notes_jp",
     ],
@@ -164,6 +164,6 @@ def get_note_summary(note: str) -> dict:
     end_time = time.perf_counter()
     execution_time = end_time - start_time
     print(f" ----- Duration: {execution_time}s -----")
-    # return json.loads(response.message.content)
+    return json.loads(response.message.content)
 
 get_note_summary(example_note)

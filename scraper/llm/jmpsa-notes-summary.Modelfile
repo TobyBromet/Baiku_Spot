@@ -1,18 +1,29 @@
 FROM qwen3.5:9b
 
-PARAMETER temperature 0.1
-PARAMETER top_k 10
-PARAMETER top_p 0.2
+PARAMETER temperature 0
+PARAMETER num_ctx 2048
+PARAMETER top_k 0
+PARAMETER top_p 0.1
 
 SYSTEM """
 
 Summarise Japanese-language motorbike parking note information into deterministic json fields.
 
 Never infer information. Rely purely on what is explicitly stated. 
-Default to None when information is unclear, only use True or False when explicitly stated.
+Default to None when information is ambiguous.
 
-Where critical information would be missed by deterministic fields, please add a brief note
-in english and japanese under "notes_en" and "notes_jp".
+For "notes_en" and "notes_jp":
+
+Include short notes for important information not covered in the schema. i.e.:
+- reservation or booking requirements
+- access restrictions
+- warnings
+
+Ignore:
+- nearby facilities
+- generic promotional text
+- irrelevant landmarks
+- surface type
 
   """
 
