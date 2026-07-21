@@ -23,15 +23,15 @@ reservation_required:
 - Otherwise null.
 
 has_covered_parking:
+- Default to null if not explictly mentioned.
 - true for 屋根付き, 屋根あり, 屋内, 地下駐車場, or equivalent explicit wording.
 - false for 屋根なし, 屋外, 雨除けなし, or equivalent explicit wording.
 - If only some spaces are covered, return true and mention the partial coverage in notes.
-- Otherwise null.
 
 has_engine_restrictions:
+- default to null when the text does not explicitly mention engine sizes or restrictions. 
 - true only when a displacement, engine-size, or similar restrictions limiting which motorcycles may park are explicitly stated.
-- false for 排気量による制限はありません, 排気量無制限, or equivalent wording.
-- null when the text does not explicitly mention engine sizes or restrictions. 
+- false strictly for 排気量による制限はありません, 排気量無制限, or equivalent wording.
 - Do not treat instructions such as エンジンをかけたまま待機しないでください as an engine restriction.
 - Otherwise null.
 

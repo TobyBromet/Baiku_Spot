@@ -255,7 +255,7 @@ NOTE_SUMMARY_TEST_CASES = [
         "expected": {
             "reservation_required": None,
             "has_covered_parking": False,
-            "has_engine_restrictions": False,
+            "has_engine_restrictions": None,
             "supports_large": True,
             "dimensions_length_cm": 220,
             "dimensions_width_cm": 95,
@@ -409,8 +409,8 @@ NOTE_SUMMARY_TEST_CASES = [
         "expected": {
             "reservation_required": None,
             "has_covered_parking": False,
-            "has_engine_restrictions": False,
-            "supports_large": True,
+            "has_engine_restrictions": None,
+            "supports_large": None,
             "dimensions_length_cm": None,
             "dimensions_width_cm": None,
             "notes_en": [
