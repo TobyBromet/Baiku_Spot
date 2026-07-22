@@ -37,6 +37,10 @@ scraper/.venv/
 # Ignore scraped data. We only retain final cleaned Json. 
 scraper/output
 
+# irrelevant python caching
+__pycache__/
+*.pyc
+
 
 /app/assets/builds/*
 !/app/assets/builds/.keep

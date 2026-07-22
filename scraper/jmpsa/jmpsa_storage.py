@@ -3,6 +3,9 @@ import json
 from jmpsa_util import timestamp
 import datetime as dt
 
+SCRAPER_DIR = Path(__file__).resolve().parents[1]
+JMPSA_OUTPUT_DIRECTORY = SCRAPER_DIR / "output" / "jmpsa"
+
 
 example_params = {
   "ward": "suginami",
@@ -21,11 +24,11 @@ def create_run_folder(params):
 
     folder_name = f"{time}_{params["prefecture"]}_{params["ward"]}_{params["query_type"]}"
 
-    file_path = Path(f"../output/jmpsa/runs/{date}/{folder_name}")
+    file_path = (JMPSA_OUTPUT_DIRECTORY / "runs" / date / folder_name)
     file_path.mkdir(parents=True, exist_ok=True)
 
     if Path(file_path):
-        print(f"Created folder: {folder_name} IN: ../output/jmpsa/runs/{date}")
+        print(f"Created folder: {folder_name} IN: {JMPSA_OUTPUT_DIRECTORY}/runs/{date}")
 
     return file_path
 
@@ -49,7 +52,7 @@ def create_manifest(run_folder, params):
         "parsed_detail_files": []
     }
 
-    file_path = Path(f"{run_folder}/manifest.json")
+    file_path = (run_folder / "manifest.json")
     file_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print("")
@@ -60,10 +63,10 @@ def create_manifest(run_folder, params):
 
 def save_ward_html(path, html):
     print("Saving HTML data...")
-    folder_path = Path(f"{path}/raw_search_html")
+    folder_path = (path / "raw_search_html")
     folder_path.mkdir(parents=True, exist_ok=True)
 
-    file_path = Path(f"{folder_path}/combined.html")
+    file_path = (folder_path / "combined.html")
     file_path.write_text(html, encoding="utf-8")
 
     print(f"HTML saved to {file_path}")
@@ -71,22 +74,22 @@ def save_ward_html(path, html):
 
 def save_parsed_json(path, data):
     print("Saving Parsed data...")
-    folder_path = Path(f"{path}/parsed")
+    folder_path = (path / "parsed")
     folder_path.mkdir(parents=True, exist_ok=True)
 
-    file_path = Path(f"{folder_path}/basic_records.json")
+    file_path = (folder_path / "basic_records.json")
     file_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     return {"manifest_update": { "files": {"basic_records": f"{file_path}"}}}
 
 def save_details_html(prefectural_id, spot_array):
     print("Saving details page html")
-    folder_path = Path(f"../output/jmpsa/detail_cache/area{prefectural_id}")
+    folder_path = (JMPSA_OUTPUT_DIRECTORY / "detail_cache" / f"area{prefectural_id}")
     folder_path.mkdir(parents=True, exist_ok=True)
 
     raw_detail_files = []
     for spot in spot_array:
-        file_path = Path(f"{folder_path}/{spot['detail_id']}.json")
+        file_path = (folder_path / f"{spot['detail_id']}.json")
         spot["html_saved_at"] = timestamp()
 
         raw_detail_manifest_data = {
@@ -109,14 +112,14 @@ def save_details_html(prefectural_id, spot_array):
 
     
 def save_details_parsed_json(prefectural_id, spot_array):
-    folder_path = Path(f"../output/jmpsa/parsed_details/area{prefectural_id}")
+    folder_path = (JMPSA_OUTPUT_DIRECTORY / "parsed_details" / f"area{prefectural_id}")
     print(f"Saving {len(spot_array)} parsed detail file to {str(folder_path)}")
     folder_path.mkdir(parents=True, exist_ok=True)
     
     parsed_detail_files = []
 
     for spot in spot_array:
-        file_path = Path(f"{folder_path}/{spot['detail_id']}.json")
+        file_path = (folder_path / f"{spot['detail_id']}.json")
         spot["parsed_details_saved_at"] = timestamp()
 
         file_path.write_text(json.dumps(spot, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -139,7 +142,7 @@ def save_details_parsed_json(prefectural_id, spot_array):
     return {"manifest_update": manifest_update}
 
 def check_cached_details(prefectural_id, details_search_array):
-    folder_path = Path(f"../output/jmpsa/parsed_details/area{prefectural_id}")
+    folder_path = (JMPSA_OUTPUT_DIRECTORY / "parsed_details" / f"area{prefectural_id}")
     print(folder_path)
     if not folder_path.is_dir():
         print("No details found")
@@ -164,7 +167,7 @@ def check_cached_details(prefectural_id, details_search_array):
         stale = []
         missing = []
         for spot in details_search_array:
-            file_path = Path(f"../output/jmpsa/parsed_details/area{prefectural_id}/{spot['detail_id']}.json")
+            file_path = (JMPSA_OUTPUT_DIRECTORY / "parsed_details" / f"area{prefectural_id}" / f"{spot['detail_id']}.json")
             if file_path.is_file():
                 with open(file_path, "r", encoding="utf-8") as file:
                     details = json.load(file)
@@ -195,17 +198,17 @@ def check_cached_details(prefectural_id, details_search_array):
         return {"data": data, "manifest_update": manifest_update}
 
 def save_enriched(file_path, data):
-    folder_path = Path(f"{file_path}/enriched")
+    folder_path = (file_path / "enriched")
     folder_path.mkdir(parents=True, exist_ok=True)
 
-    file_path = Path(f"{folder_path}/enriched_records.json")
+    file_path = (folder_path / "enriched_records.json")
     file_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     return {"manifest_update": { "files": {"enriched_records": f"{file_path}"}}}
 
 
 def update_manifest(path, manifest_update):
-    manifest_file = Path(f"{path}/manifest.json")
+    manifest_file = path / "manifest.json"
     print(manifest_file)
     with open(manifest_file, "r", encoding="utf-8") as file:
         manifest = json.load(file)

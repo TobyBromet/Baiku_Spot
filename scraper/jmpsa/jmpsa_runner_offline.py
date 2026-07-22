@@ -27,9 +27,10 @@ shibuya_params = {
   "section": "渋谷区"
 }
 
-example_ward_html = Path(
-      "../output/jmpsa/runs/2026-07-07/185201_tokyo_suginami_weekly/raw_search_html/combined.html"
-  ).read_text(encoding="utf-8")
+example_ward_html = (
+    Path(__file__).resolve().parents[1]
+    / "output/jmpsa/runs/2026-07-07/185201_tokyo_suginami_weekly/raw_search_html/combined.html"
+).read_text(encoding="utf-8")
 
 def save_raw_html_step(run_folder, html):
   save_result = jmpsa_storage.save_ward_html(run_folder, html)

@@ -14,6 +14,8 @@ STRUCTURED_FIELDS = [
     "dimensions_width_cm",
 ]
 
+# Run test with: pytest -m llm -v
+
 @pytest.mark.llm
 @pytest.mark.parametrize(
     "case",
