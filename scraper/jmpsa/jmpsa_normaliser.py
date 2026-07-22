@@ -83,6 +83,102 @@ def normalise_opening_hours(text):
     else:
         return "24H"
 
+NO_HOLIDAY_PATTERNS = (
+    "年中無休",
+    "定休日なし",
+    "休業日なし",
+    "無休",
+)
+
+HAS_CLOSURE_PATTERNS = [
+    # Specific weekdays
+    "月曜日",
+    "火曜日",
+    "水曜日",
+    "木曜日",
+    "金曜日",
+    "土曜日",
+    "日曜日",
+
+    # Weekly patterns
+    "毎週月曜日",
+    "毎週火曜日",
+    "毎週水曜日",
+    "毎週木曜日",
+    "毎週金曜日",
+    "毎週土曜日",
+    "毎週日曜日",
+    "毎週〇曜日",
+
+    # Weekends and public holidays
+    "土日",
+    "土曜・日曜",
+    "土曜日・日曜日",
+    "土日祝",
+    "土日祝日",
+    "祝日",
+    "祝祭日",
+
+    # Irregular or seasonal closures
+    "不定休",
+    "臨時休業",
+    "臨時休館",
+    "年末年始",
+    "年始",
+    "年末",
+    "夏季休業",
+    "お盆休み",
+
+    # Monthly patterns
+    "毎月第",
+    "第1月曜日",
+    "第2月曜日",
+    "第3月曜日",
+    "第4月曜日",
+    "第5月曜日",
+
+    # Explicit closure wording
+    "定休日あり",
+    "休業日",
+    "休館日",
+    "休み",
+    "休業",
+]
+
+URL_CHECK_PATTERN = re.compile(
+    r"(?:URL|url|ホームページ|HP|サイト|リンク先|確認)"
+)
+
+def normalise_closed_days(text):
+    raw_text = "" if text is None else str(text)
+    stripped_text = raw_text.strip()
+
+    if not stripped_text:
+        holidays = "Unknown"
+        check_url = None
+    elif "記載なし" in stripped_text or "情報なし" in stripped_text:
+        holidays = "Unknown"
+    elif any(pattern in stripped_text for pattern in NO_HOLIDAY_PATTERNS) or stripped_text == "なし":
+        holidays = "None"
+    elif any(pattern in stripped_text for pattern in NO_HOLIDAY_PATTERNS) or stripped_text == "なし":
+        holidays = "Yes"
+    elif "なし" in stripped_text and "定休" in stripped_text:
+        holidays = "None"
+    elif "お問い合わせ" in stripped_text or "不明" in stripped_text:
+        holidays = "Unknown"
+    elif "お問い合わせ" in stripped_text or "不明" in stripped_text:
+        holidays = "Unknown"
+    else:
+        holidays = "Unknown"
+
+    return {
+        "raw_text": raw_text,
+        "check_url": bool(URL_CHECK_PATTERN.search(stripped_text)),
+        "holidays": holidays,
+        "ai": False,
+    }
+            
+
 
 detail_data = {
       "address": "東京都杉並区成田東5丁目7-9",
@@ -107,6 +203,7 @@ example_dict = {
 
     "closed_days": {
         "raw_text": "なし（詳細は備考のURLのリンク先をご確認ください）",
+        "check_url": True,
         "holidays": False, 
         "ai": True,
         "confidence": 84,

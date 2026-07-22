@@ -3,6 +3,8 @@ import pytest
 from jmpsa.jmpsa_normaliser import normalise_parking_type
 from jmpsa.jmpsa_normaliser import normalise_capacity
 from jmpsa.jmpsa_normaliser import normalise_phone_number
+from jmpsa.jmpsa_normaliser import normalise_closed_days
+
 
 
 @pytest.mark.parametrize(
@@ -155,3 +157,30 @@ from jmpsa.jmpsa_normaliser import normalise_opening_hours
 )
 def test_normalise_opening_hours(raw_value, expected):
     assert normalise_opening_hours(raw_value) == expected
+
+@pytest.mark.parametrize(
+    ("raw_value", "expected"),
+    [
+        # No regular closing days
+        ("年中無休", {"raw_text": "年中無休", "check_url": False, "holidays": "None", "ai": False}),
+        ("無休", {"raw_text": "無休", "check_url": False, "holidays": "None", "ai": False}),
+        ("定休日なし", {"raw_text": "定休日なし", "check_url": False, "holidays": "None", "ai": False}),
+        ("なし", {"raw_text": "なし", "check_url": False, "holidays": "None", "ai": False}),
+        ("なし（詳細は備考のURLのリンク先をご確認ください）", {"raw_text": "なし（詳細は備考のURLのリンク先をご確認ください）", "check_url": True, "holidays": "None", "ai": False}),
+
+        # Closing days are stated
+        ("毎週水曜日", {"raw_text": "毎週水曜日", "check_url": False, "holidays": "Yes", "ai": False}),
+        ("水曜日", {"raw_text": "水曜日", "check_url": False, "holidays": "Yes", "ai": False}),
+        ("土日祝", {"raw_text": "土日祝", "check_url": False, "holidays": "Yes", "ai": False}),
+        ("不定休", {"raw_text": "不定休", "check_url": False, "holidays": "Yes", "ai": False}),
+        ("年末年始", {"raw_text": "年末年始", "check_url": False, "holidays": "Yes", "ai": False}),
+
+        # Missing or unclear information
+        (None, {"raw_text": "", "check_url": None, "holidays": "Unknown", "ai": False}),
+        ("", {"raw_text": "", "check_url": None, "holidays": "Unknown", "ai": False}),
+        ("記載なし", {"raw_text": "記載なし", "check_url": False, "holidays": "Unknown", "ai": False}),
+        ("詳細はお問い合わせください", {"raw_text": "詳細はお問い合わせください", "check_url": False, "holidays": "Unknown", "ai": False}),
+    ],
+)
+def test_normalise_closed_days(raw_value, expected):
+    assert normalise_closed_days(raw_value) == expected
