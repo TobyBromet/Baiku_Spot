@@ -14,6 +14,7 @@ STRUCTURED_FIELDS = [
     "dimensions_width_cm",
 ]
 
+@pytest.mark.llm
 @pytest.mark.parametrize(
     "case",
     NOTE_SUMMARY_TEST_CASES,
