@@ -95,3 +95,63 @@ def test_normalise_capacity(raw_value, expected):
 
 def test_normalise_phone_number(raw_value, expected):
     assert normalise_phone_number(raw_value) == expected
+
+import pytest
+
+from jmpsa.jmpsa_normaliser import normalise_opening_hours
+
+
+@pytest.mark.parametrize(
+    ("raw_value", "expected"),
+    [
+        # Explicit 24-hour expressions
+        ("24時間", "24H"),
+        ("２４時間", "24H"),
+        ("24時間営業", "24H"),
+        ("24時間利用可能", "24H"),
+        ("終日", "24H"),
+        ("終日利用可能", "24H"),
+
+        # Time ranges covering the entire day
+        ("00:00～23:59", "24H"),
+        ("0:00～23:59", "24H"),
+        ("0:00〜24:00", "24H"),
+        ("00:00-24:00", "24H"),
+        ("0：00～24：00", "24H"),
+
+        # Whitespace variations
+        (" 24時間 ", "24H"),
+        ("24時間\n", "24H"),
+        ("00:00 ～ 23:59", "24H"),
+        ("0:00 〜 24:00", "24H"),
+
+        # Ordinary opening hours should remain unchanged
+        ("9:00～18:00", "9:00～18:00"),
+        ("09:00～18:00", "09:00～18:00"),
+        ("9:30〜17:00", "9:30〜17:00"),
+        ("10:00-20:00", "10:00-20:00"),
+
+        # Opening hours with Japanese text
+        ("平日 9:00～18:00", "平日 9:00～18:00"),
+        ("月～金 9:00～17:00", "月～金 9:00～17:00"),
+        ("土日祝 10:00～16:00", "土日祝 10:00～16:00"),
+
+        # Overnight opening periods should not be treated as 24H
+        ("18:00～翌朝9:00", "18:00～翌朝9:00"),
+        ("22:00～翌8:00", "22:00～翌8:00"),
+        ("23:00～翌6:00", "23:00～翌6:00"),
+
+        # Multiple opening periods
+        ("9:00～12:00、13:00～18:00", "9:00～12:00、13:00～18:00"),
+        ("8:00～20:00（休憩時間を除く）", "8:00～20:00（休憩時間を除く）"),
+
+        # Missing or unclear values
+        ("", "unknown"),
+        (None, "unknown"),
+        ("不明", "unknown"),
+        ("お問い合わせください", "unknown"),
+        ("記載なし", "unknown"),
+    ],
+)
+def test_normalise_opening_hours(raw_value, expected):
+    assert normalise_opening_hours(raw_value) == expected

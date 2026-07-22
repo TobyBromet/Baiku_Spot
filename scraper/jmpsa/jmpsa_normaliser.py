@@ -55,6 +55,34 @@ def normalise_phone_number(text):
     # Store consistently without hyphens
     return phone
 
+FULL_DAY_PATTERN = re.compile(
+    r"(?:"
+        r"24\s*時間"
+        r"|２４\s*時間"
+        r"|終日"
+        r"|"
+        r"0{1,2}\s*[：:]\s*00"
+        r"\s*[～〜〜\-－]\s*"
+        r"(?:23\s*[：:]\s*59|24\s*[：:]\s*00)"
+        r"|0{1,2}:00\s*(?:～|〜|~|-)\s*(?:23:59|24:00)"
+    r")"
+)
+
+def normalise_opening_hours(text):
+    if not text:
+        return "unknown"
+    
+    value = unicodedata.normalize("NFKC", text).strip()
+    match = FULL_DAY_PATTERN.search(value)
+
+    if not match:
+        if not any(char.isdigit() for char in text):
+            return "unknown"
+        else:
+            return text
+    else:
+        return "24H"
+
 
 detail_data = {
       "address": "東京都杉並区成田東5丁目7-9",
