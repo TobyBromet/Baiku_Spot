@@ -176,8 +176,8 @@ def test_normalise_opening_hours(raw_value, expected):
         ("年末年始", {"raw_text": "年末年始", "check_url": False, "holidays": "Yes", "ai": False}),
 
         # Missing or unclear information
-        (None, {"raw_text": "", "check_url": None, "holidays": "Unknown", "ai": False}),
-        ("", {"raw_text": "", "check_url": None, "holidays": "Unknown", "ai": False}),
+        (None, {"raw_text": "", "check_url": False, "holidays": "Unknown", "ai": False}),
+        ("", {"raw_text": "", "check_url": False, "holidays": "Unknown", "ai": False}),
         ("記載なし", {"raw_text": "記載なし", "check_url": False, "holidays": "Unknown", "ai": False}),
         ("詳細はお問い合わせください", {"raw_text": "詳細はお問い合わせください", "check_url": False, "holidays": "Unknown", "ai": False}),
     ],

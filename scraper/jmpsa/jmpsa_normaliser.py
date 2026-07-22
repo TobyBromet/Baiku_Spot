@@ -88,6 +88,7 @@ NO_HOLIDAY_PATTERNS = (
     "定休日なし",
     "休業日なし",
     "無休",
+    "なし"
 )
 
 HAS_CLOSURE_PATTERNS = [
@@ -160,7 +161,7 @@ def normalise_closed_days(text):
         holidays = "Unknown"
     elif any(pattern in stripped_text for pattern in NO_HOLIDAY_PATTERNS) or stripped_text == "なし":
         holidays = "None"
-    elif any(pattern in stripped_text for pattern in NO_HOLIDAY_PATTERNS) or stripped_text == "なし":
+    elif any(pattern in stripped_text for pattern in HAS_CLOSURE_PATTERNS) or stripped_text == "なし":
         holidays = "Yes"
     elif "なし" in stripped_text and "定休" in stripped_text:
         holidays = "None"
