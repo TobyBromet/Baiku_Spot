@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 def normalise_parking_type(text):
 
@@ -24,9 +25,40 @@ def normalise_capacity(text):
     else:
         return None
 
+PHONE_PATTERN = re.compile(
+    r"(?<!\d)"
+    r"(?:"
+        r"0\d{1,4}[-ー－]?\d{1,4}[-ー－]?\d{3,4}"
+        r"|0120[-ー－]?\d{3}[-ー－]?\d{3}"
+        r"|0570[-ー－]?\d{3}[-ー－]?\d{3}"
+    r")"
+    r"(?!\d)"
+)
+
+def normalise_phone_number(text): 
+    if not text:
+        return None
+
+    value = unicodedata.normalize("NFKC", text)
+    match = PHONE_PATTERN.search(value)
+
+    if not match:
+        return None
+
+    phone = match.group()
+    phone = re.sub(r"[ー－]", "-", phone)
+    phone = phone.replace("-", "")
+
+    if len(phone) < 10 or len(phone) > 11:
+        return None
+
+    # Store consistently without hyphens
+    return phone
+
 
 detail_data = {
       "address": "東京都杉並区成田東5丁目7-9",
+      "phone_number": "0570-027-109　受付時間9:30～18:00",
       "parking_type_raw": "時間貸",
       "closed_days_text": "なし（詳細は備考のURLのリンク先をご確認ください）",
       "opening_hours_text": "00:00～23:59",
