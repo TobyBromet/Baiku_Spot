@@ -163,10 +163,6 @@ def normalise_closed_days(text):
         holidays = "None"
     elif any(pattern in stripped_text for pattern in HAS_CLOSURE_PATTERNS) or stripped_text == "なし":
         holidays = "Yes"
-    elif "なし" in stripped_text and "定休" in stripped_text:
-        holidays = "None"
-    elif "お問い合わせ" in stripped_text or "不明" in stripped_text:
-        holidays = "Unknown"
     elif "お問い合わせ" in stripped_text or "不明" in stripped_text:
         holidays = "Unknown"
     else:
@@ -178,8 +174,6 @@ def normalise_closed_days(text):
         "holidays": holidays,
         "ai": False,
     }
-            
-
 
 detail_data = {
       "address": "東京都杉並区成田東5丁目7-9",
