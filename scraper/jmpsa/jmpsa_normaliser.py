@@ -1,5 +1,6 @@
 import re
 import unicodedata
+from llm.jmpsa_closed_days_summary import get_jmpsa_closed_days_summary
 
 def normalise_parking_type(text):
 
@@ -161,6 +162,8 @@ def normalise_closed_days(text):
     raw_text = "" if text is None else str(text)
     stripped_text = raw_text.strip()
 
+    ai = False
+
     if not stripped_text:
         holidays = "Unknown"
         check_url = None
@@ -173,22 +176,19 @@ def normalise_closed_days(text):
     else:
         holidays = "Unknown"
 
-    """
     if holidays == "Yes":
+        response = get_jmpsa_closed_days_summary(stripped_text)
         summary_en = response["summary_en"]
         summary_jp = response["summary_jp"]
-
-        
-        "summary_en": []
-        "summary_jp": []
-
-    """
+        ai = True
 
     return {
         "raw_text": raw_text,
         "check_url": bool(URL_CHECK_PATTERN.search(stripped_text)),
         "holidays": holidays,
-        "ai": False,
+        "ai": ai,
+        "en": summary_en,
+        "jp": summary_jp
     }
 
 detail_data = {

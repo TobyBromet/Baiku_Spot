@@ -25,7 +25,7 @@ SUMMARY_SCHEMA = {
     "additionalProperties": False
 }
 
-def get_closed_summary(note: str) -> dict:
+def get_jmpsa_closed_days_summary(note: str) -> dict:
     start_time = time.perf_counter()
     print(" --- Beginning AI summary ---")
     messages = [{
@@ -54,5 +54,7 @@ def get_closed_summary(note: str) -> dict:
     print(f" ----- Duration: {execution_time}s -----")
     return json.loads(response.message.content)
 
+"""
 for note in example_notes:
-    get_closed_summary(note)
+    get_jmpsa_closed_days_summary(note)
+"""
