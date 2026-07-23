@@ -83,6 +83,13 @@ def normalise_opening_hours(text):
     else:
         return "24H"
 
+UNKNOWN_HOLIDAY_PATTERNS = (
+    "記載なし",
+    "情報なし",
+    "お問い合わせ",
+    "不明",
+)
+
 NO_HOLIDAY_PATTERNS = (
     "年中無休",
     "定休日なし",
@@ -157,16 +164,25 @@ def normalise_closed_days(text):
     if not stripped_text:
         holidays = "Unknown"
         check_url = None
-    elif "記載なし" in stripped_text or "情報なし" in stripped_text:
+    elif any(pattern in stripped_text for pattern in UNKNOWN_HOLIDAY_PATTERNS):
         holidays = "Unknown"
-    elif any(pattern in stripped_text for pattern in NO_HOLIDAY_PATTERNS) or stripped_text == "なし":
-        holidays = "None"
-    elif any(pattern in stripped_text for pattern in HAS_CLOSURE_PATTERNS) or stripped_text == "なし":
+    elif any(pattern in stripped_text for pattern in HAS_CLOSURE_PATTERNS):
         holidays = "Yes"
-    elif "お問い合わせ" in stripped_text or "不明" in stripped_text:
-        holidays = "Unknown"
+    elif any(pattern in stripped_text for pattern in NO_HOLIDAY_PATTERNS):
+        holidays = "None"
     else:
         holidays = "Unknown"
+
+    """
+    if holidays == "Yes":
+        summary_en = response["summary_en"]
+        summary_jp = response["summary_jp"]
+
+        
+        "summary_en": []
+        "summary_jp": []
+
+    """
 
     return {
         "raw_text": raw_text,
