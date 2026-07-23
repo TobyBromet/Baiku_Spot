@@ -221,9 +221,7 @@ example_dict = {
         "check_url": True,
         "holidays": False, 
         "ai": True,
-        "confidence": 84,
-        "dates": [],
-        "eng": "AI powered summary",
+        "en": "AI powered summary",
         "jp": "AI powered summary"
         
     },
