@@ -16,14 +16,32 @@ Do not use unnecessary language, unless required to give additional user context
 Always use 24H formatting.
 Format "en" with "-" dashes.
 Format "jp" with "～" dashes. 
-Every input containing one or more times must produce a non-empty "en" and "jp" value. Never return empty strings when times are present.
+Unless directly tied to specific opening times, do not mention other information, dates etc. 
+Prefer abbreviation. For example: "平日" or "週末"/"土日祝" over "月曜日～金曜日" or "土曜日～月曜日"
+Prefer "weekend" over "saturday - sunday"
+
+24-HOUR RULE
+If the input contains any of:
+- 24時間
+- 終日
+- 年中無休 with 00:00～24:00
+- 00:00～23:59
+- 00:00～24:00
+
+then represent the hours as exactly "24H". Do not write "00:00–24:00", "Open all year round", or any explanatory sentence.
 
 EXAMPLES
 
-"input":"9:00～18:00",
+"input":":00～18:00",
 "expected": {
     "en":"09:00 - 18:00",
     "jp":"09:00 - 18:00"
+    }
+
+"input":"00:00AM～11:59PM",
+"expected": {
+    "en":"24H",
+    "jp":"24H"
     }
 
 "input": "09:00～12:00、13:00～18:00",
