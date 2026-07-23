@@ -96,7 +96,6 @@ NO_HOLIDAY_PATTERNS = (
     "定休日なし",
     "休業日なし",
     "無休",
-    "なし"
 )
 
 HAS_CLOSURE_PATTERNS = [
@@ -163,20 +162,25 @@ def normalise_closed_days(text):
     stripped_text = raw_text.strip()
 
     ai = False
+    summary_en = None
+    summary_jp = None
+    check_url = bool(URL_CHECK_PATTERN.search(stripped_text))
 
     if not stripped_text:
-        holidays = "Unknown"
+        holidays = None
         check_url = None
-    elif any(pattern in stripped_text for pattern in UNKNOWN_HOLIDAY_PATTERNS):
-        holidays = "Unknown"
-    elif any(pattern in stripped_text for pattern in HAS_CLOSURE_PATTERNS):
-        holidays = "Yes"
     elif any(pattern in stripped_text for pattern in NO_HOLIDAY_PATTERNS):
-        holidays = "None"
+        holidays = False
+    elif any(pattern in stripped_text for pattern in HAS_CLOSURE_PATTERNS):
+        holidays = True
+    elif any(pattern in stripped_text for pattern in UNKNOWN_HOLIDAY_PATTERNS):
+        holidays = None
+    elif "なし" in stripped_text:
+        holidays = False
     else:
-        holidays = "Unknown"
+        holidays = None
 
-    if holidays == "Yes":
+    if holidays == True:
         response = get_jmpsa_closed_days_summary(stripped_text)
         summary_en = response["summary_en"]
         summary_jp = response["summary_jp"]
@@ -184,7 +188,7 @@ def normalise_closed_days(text):
 
     return {
         "raw_text": raw_text,
-        "check_url": bool(URL_CHECK_PATTERN.search(stripped_text)),
+        "check_url": check_url,
         "holidays": holidays,
         "ai": ai,
         "en": summary_en,

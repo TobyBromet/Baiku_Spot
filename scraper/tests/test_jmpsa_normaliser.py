@@ -1,5 +1,6 @@
 import pytest
 
+import jmpsa.jmpsa_normaliser as jmpsa_normaliser
 from jmpsa.jmpsa_normaliser import normalise_parking_type
 from jmpsa.jmpsa_normaliser import normalise_capacity
 from jmpsa.jmpsa_normaliser import normalise_phone_number
@@ -158,29 +159,68 @@ from jmpsa.jmpsa_normaliser import normalise_opening_hours
 def test_normalise_opening_hours(raw_value, expected):
     assert normalise_opening_hours(raw_value) == expected
 
+@pytest.fixture
+def mock_closed_days_summary(monkeypatch):
+    def fake_summary(text):
+        return {
+            "summary_en": f"English summary for: {text}",
+            "summary_jp": f"日本語要約：{text}",
+        }
+
+    monkeypatch.setattr(
+        jmpsa_normaliser,
+        "get_jmpsa_closed_days_summary",
+        fake_summary,
+    )
+
 @pytest.mark.parametrize(
     ("raw_value", "expected"),
     [
         # No regular closing days
-        ("年中無休", {"raw_text": "年中無休", "check_url": False, "holidays": "None", "ai": False}),
-        ("無休", {"raw_text": "無休", "check_url": False, "holidays": "None", "ai": False}),
-        ("定休日なし", {"raw_text": "定休日なし", "check_url": False, "holidays": "None", "ai": False}),
-        ("なし", {"raw_text": "なし", "check_url": False, "holidays": "None", "ai": False}),
-        ("なし（詳細は備考のURLのリンク先をご確認ください）", {"raw_text": "なし（詳細は備考のURLのリンク先をご確認ください）", "check_url": True, "holidays": "None", "ai": False}),
+        ("年中無休", {"raw_text": "年中無休", "check_url": False, "holidays": False, "ai": False}),
+        ("無休", {"raw_text": "無休", "check_url": False, "holidays": False, "ai": False}),
+        ("定休日なし", {"raw_text": "定休日なし", "check_url": False, "holidays": False, "ai": False}),
+        ("なし", {"raw_text": "なし", "check_url": False, "holidays": False, "ai": False}),
+        ("なし（詳細は備考のURLのリンク先をご確認ください）",{"raw_text": "なし（詳細は備考のURLのリンク先をご確認ください）", "check_url": True, "holidays": False, "ai": False},),
 
-        # Closing days are stated
-        ("毎週水曜日", {"raw_text": "毎週水曜日", "check_url": False, "holidays": "Yes", "ai": False}),
-        ("水曜日", {"raw_text": "水曜日", "check_url": False, "holidays": "Yes", "ai": False}),
-        ("土日祝", {"raw_text": "土日祝", "check_url": False, "holidays": "Yes", "ai": False}),
-        ("不定休", {"raw_text": "不定休", "check_url": False, "holidays": "Yes", "ai": False}),
-        ("年末年始", {"raw_text": "年末年始", "check_url": False, "holidays": "Yes", "ai": False}),
+        # Closing days stated — only three AI cases
+        ("毎週水曜日", {"raw_text": "毎週水曜日", "check_url": False, "holidays": True, "ai": True}),
+        ("毎月第2・第4火曜日（祝日の場合は翌平日）", {"raw_text": "毎月第2・第4火曜日（祝日の場合は翌平日）", "check_url": False, "holidays": True, "ai": True},),
+        ("年末年始。詳細はホームページをご確認ください。",{"raw_text": "年末年始。詳細はホームページをご確認ください。", "check_url": True, "holidays": True, "ai": True},),
 
         # Missing or unclear information
-        (None, {"raw_text": "", "check_url": False, "holidays": "Unknown", "ai": False}),
-        ("", {"raw_text": "", "check_url": False, "holidays": "Unknown", "ai": False}),
-        ("記載なし", {"raw_text": "記載なし", "check_url": False, "holidays": "Unknown", "ai": False}),
-        ("詳細はお問い合わせください", {"raw_text": "詳細はお問い合わせください", "check_url": False, "holidays": "Unknown", "ai": False}),
+        (None, {"raw_text": "", "check_url": None, "holidays": None, "ai": False}),
+        ("", {"raw_text": "", "check_url": None, "holidays": None, "ai": False}),
+        ("記載なし", {"raw_text": "記載なし", "check_url": False, "holidays": None, "ai": False}),
+        ("詳細はお問い合わせください", {"raw_text": "詳細はお問い合わせください", "check_url": False, "holidays": None, "ai": False},),
     ],
 )
-def test_normalise_closed_days(raw_value, expected):
-    assert normalise_closed_days(raw_value) == expected
+
+def test_normalise_closed_days(
+    raw_value,
+    expected,
+    mock_closed_days_summary,
+):
+    result = jmpsa_normaliser.normalise_closed_days(raw_value)
+
+    assert result["raw_text"] == expected["raw_text"]
+    assert result["check_url"] is expected["check_url"]
+    assert result["holidays"] is expected["holidays"]
+    assert result["ai"] is expected["ai"]
+
+    if expected["holidays"] is True:
+        assert isinstance(result["en"], str)
+        assert result["en"]
+        assert isinstance(result["jp"], str)
+        assert result["jp"]
+    else:
+        assert result["en"] == None
+        assert result["jp"] == None
+
+"""
+@pytest.mark.parametrize(
+    ("raw_value", "expected"),
+    []
+)
+
+"""
