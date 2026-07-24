@@ -259,7 +259,8 @@ example_dict = {
 
     "restrictions": {
         "raw_text": "排気量による制限はありません。詳細はリンク先をご確認ください。",
-        "confidence": 84,
+        "length": "180",
+        "width": "120",
         "ai": True, 
         "en": "AI powered text summary",
         "jp": "AI powered summary"
