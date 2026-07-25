@@ -224,3 +224,93 @@ def test_normalise_closed_days(
 )
 
 """
+
+from jmpsa.jmpsa_normaliser import normalise_dimensions
+
+EMPTY_DIMENSIONS = {
+    "max_length": None,
+    "max_width": None,
+    "max_height": None,
+}
+
+@pytest.mark.parametrize(
+    ("source_text", "expected"),
+    [
+        (
+            "車室サイズ長さ: 500cm　幅: 273cm※詳細は備考のURLのリンク先をご確認ください。",
+            {"max_length": 500, "max_width": 273, "max_height": None},
+        ),
+        (
+            "車室サイズ長さ: 500cm　幅: 240cm　高さ: 247cm※詳細は備考のURLのリンク先をご確認ください。",
+            {"max_length": 500, "max_width": 240, "max_height": 247},
+        ),
+        (
+            "全長500cm、全幅200cm、全高250cm以下",
+            {"max_length": 500, "max_width": 200, "max_height": 250},
+        ),
+        (
+            "長さ 5m / 横幅 2.4m / 車高 2m",
+            {"max_length": 500, "max_width": 240, "max_height": 200},
+        ),
+        (
+            "奥行き5000mm 幅1800mm 高さ2000mm",
+            {"max_length": 500, "max_width": 180, "max_height": 200},
+        ),
+        (
+            "長さ：５００ｃｍ　幅：１８０ｃｍ　高さ：２００ｃｍ",
+            {"max_length": 500, "max_width": 180, "max_height": 200},
+        ),
+        (
+            "長さ500センチ、幅200センチ、高さ250センチ",
+            {"max_length": 500, "max_width": 200, "max_height": 250},
+        ),
+        (
+            "長さ5メートル、幅2メートル、高さ2.5メートル",
+            {"max_length": 500, "max_width": 200, "max_height": 250},
+        ),
+        (
+            "奥行5000ミリメートル、横幅1800ミリ、高さ2000ミリ",
+            {"max_length": 500, "max_width": 180, "max_height": 200},
+        ),
+        (
+            "全長約500cm、全幅約200cm、全高約220cm",
+            {"max_length": 500, "max_width": 200, "max_height": 220},
+        ),
+        (
+            "長さ最大500cm、幅最大190cm、高さ最大210cm",
+            {"max_length": 500, "max_width": 190, "max_height": 210},
+        ),
+        (
+            "全長制限500cm、全幅制限200cm、全高制限230cm",
+            {"max_length": 500, "max_width": 200, "max_height": 230},
+        ),
+        (
+            "長さ=500cm 幅＝200cm 高さ=250cm",
+            {"max_length": 500, "max_width": 200, "max_height": 250},
+        ),
+        (
+            "長さは500cm、幅は200cm、高さは250cm",
+            {"max_length": 500, "max_width": 200, "max_height": 250},
+        ),
+        (
+            "長さ500.5cm、幅180.5cm、高さ200.5cm",
+            {"max_length": 500.5, "max_width": 180.5, "max_height": 200.5},
+        ),
+        (
+            "高さ制限：2.1m",
+            {"max_length": None, "max_width": None, "max_height": 210},
+        ),
+        (
+            "排気量による制限はありません。詳細はリンク先をご確認ください。",
+            EMPTY_DIMENSIONS,
+        ),
+        (
+            "125cc以下のバイク専用。収容台数10台。",
+            EMPTY_DIMENSIONS,
+        ),
+        ("", EMPTY_DIMENSIONS),
+        (None, EMPTY_DIMENSIONS),
+    ],
+)
+def test_normalise_dimensions(source_text, expected):
+    assert normalise_dimensions(source_text) == expected

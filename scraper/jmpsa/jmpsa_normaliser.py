@@ -195,6 +195,80 @@ def normalise_closed_days(text):
         "jp": summary_jp
     }
 
+DIMENSION_LABELS = {
+    "max_length": (
+        r"車室(?:サイズ)?(?:の)?長さ",
+        r"全長",
+        r"長さ",
+        r"奥行き",
+        r"奥行",
+    ),
+    "max_width": (
+        r"車室(?:サイズ)?(?:の)?幅",
+        r"全幅",
+        r"車幅",
+        r"横幅",
+        r"幅",
+    ),
+    "max_height": (
+        r"高さ",
+        r"全高",
+        r"車高",
+    ),
+}
+
+def extract_dimension(text, labels):
+    label_pattern = "|".join(labels)
+
+    pattern = rf"""
+        (?:{label_pattern})
+        \s*
+        (?:制限|上限|最大)?
+        \s*
+        (?:[:：=＝は])?
+        \s*
+        (?:約)?
+        \s*
+        (?P<number>\d+(?:[.,]\d+)?)
+        \s*
+        (?P<unit>mm|cm|m|ミリ(?:メートル)?|センチ(?:メートル)?|メートル)
+        \s*
+        (?:以下|以内|まで)?
+    """
+
+    match = re.search(pattern, text, flags=re.IGNORECASE | re.VERBOSE)
+
+    if not match:
+        return None
+
+    number = float(match.group("number").replace(",", ""))
+    unit = match.group("unit").lower()
+
+    if unit in {"mm", "ミリ", "ミリメートル"}:
+        number /= 10
+    elif unit in {"m", "メートル"}:
+        number *= 100
+
+    return int(number) if number.is_integer() else number
+
+def normalise_dimensions(text):
+    result = {
+        "max_length": None,
+        "max_width": None,
+        "max_height": None,
+    }
+
+    if not text:
+        return result
+
+    text = unicodedata.normalize("NFKC", text)
+
+    for field, labels in DIMENSION_LABELS.items():
+        result[field] = extract_dimension(text, labels)
+
+    return result
+    
+
 detail_data = {
       "address": "東京都杉並区成田東5丁目7-9",
       "phone_number": "0570-027-109　受付時間9:30～18:00",
@@ -259,9 +333,10 @@ example_dict = {
 
     "restrictions": {
         "raw_text": "排気量による制限はありません。詳細はリンク先をご確認ください。",
-        "length": "180",
-        "width": "120",
-        "ai": True, 
+        "max_length": "180",
+        "max_width": "120",
+        "max_height": "800",
+        "max_cc": "400",
         "en": "AI powered text summary",
         "jp": "AI powered summary"
     },
