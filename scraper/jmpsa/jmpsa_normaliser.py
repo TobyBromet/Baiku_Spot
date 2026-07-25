@@ -360,8 +360,6 @@ example_dict = {
         "max_width": "120",
         "max_height": "800",
         "max_cc": "400",
-        "en": "AI powered text summary",
-        "jp": "AI powered summary"
     },
 
     "notes": {
