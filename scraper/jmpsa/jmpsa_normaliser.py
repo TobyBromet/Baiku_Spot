@@ -267,6 +267,29 @@ def normalise_dimensions(text):
         result[field] = extract_dimension(text, labels)
 
     return result
+
+DISPLACEMENT_PATTERNS = [
+    r"排気量\s*[:：]?\s*(\d+)\s*cc\s*(?:以下|以内|まで)",
+    r"(\d+)\s*cc\s*(?:以下|以内|まで)",
+]
+
+def normalise_max_cc(text):
+    result = {"max_displacement_cc": None}
+
+    if not text:
+        return result
+
+    text = unicodedata.normalize("NFKC", text)
+
+    for pattern in DISPLACEMENT_PATTERNS:
+        match = re.search(pattern, text, flags=re.IGNORECASE)
+
+        if match:
+            max_cc = int(match.group(1))
+            result["max_displacement_cc"] = max_cc
+            return result
+
+    return result
     
 
 detail_data = {

@@ -314,3 +314,33 @@ EMPTY_DIMENSIONS = {
 )
 def test_normalise_dimensions(source_text, expected):
     assert normalise_dimensions(source_text) == expected
+
+from jmpsa.jmpsa_normaliser import normalise_max_cc
+
+NO_MAX_CC = {"max_displacement_cc": None}
+@pytest.mark.parametrize(
+    ("source_text", "expected"),
+    [
+        ("排気量125cc以下", {"max_displacement_cc": 125}),
+        ("排気量250cc以内", {"max_displacement_cc": 250}),
+        ("排気量400ccまで", {"max_displacement_cc": 400}),
+        ("排気量 750 cc 以下", {"max_displacement_cc": 750}),
+        ("排気量：1000cc以下", {"max_displacement_cc": 1000}),
+        ("125cc以下のバイク", {"max_displacement_cc": 125}),
+        ("250cc以内の二輪車のみ利用可能", {"max_displacement_cc": 250}),
+        ("400ccまで駐車可能です。", {"max_displacement_cc": 400}),
+        ("１２５ｃｃ以下", {"max_displacement_cc": 125}),
+        ("排気量４００ｃｃまで", {"max_displacement_cc": 400}),
+        ("排気量による制限はありません。", NO_MAX_CC),
+        ("大型バイクも駐車可能です。", NO_MAX_CC),
+        ("125cc以上のバイクのみ利用可能", NO_MAX_CC),
+        ("排気量125cc超の車両", NO_MAX_CC),
+        ("車室サイズ長さ500cm、幅200cm", NO_MAX_CC),
+        ("収容台数125台", NO_MAX_CC),
+        ("詳細はリンク先をご確認ください。", NO_MAX_CC),
+        ("", NO_MAX_CC),
+        (None, NO_MAX_CC),
+    ],
+)
+def test_normalise_max_cc(source_text, expected):
+    assert normalise_max_cc(source_text) == expected
