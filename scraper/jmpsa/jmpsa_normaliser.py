@@ -533,18 +533,6 @@ def normalise_price(value):
 def normalise_jmpsa_data(data):
 
     normalised_data = {
-        "address": data["address"],
-        "parking_type": normalise_parking_type(data["parking_type_raw"]),
-        "capacity": normalise_capacity(data["capacity_text"]),
-        "phone_number": normalise_phone_number(data["phone_number"]),
-        "closed_days": normalise_closed_days(data["closed_days_text"]),
-        "opening_hours": normalise_opening_hours(data["opening_hours_text"]),
-        "prices": normalise_price(data["hourly_price_text"]),
-        "dimensions": normalise_dimensions(data["vehicle_restrictions_text"]),
-        "max_displacement": normalise_max_cc(data["vehicle_restrictions_text"]),
-        "vehicle_restrictions": normalise_phone_number(data["vehicle_restrictions_text"]),
-        "notes": get_note_summary(data["notes"]),
-        "operator_name": data["operator_name"],
     }
 
     return normalised_data

@@ -30,6 +30,9 @@ cd /Users/tobiasbromet/code/Projects/baiku-spot/scraper
 
 # Run the offline workflow
 .venv/bin/python -m jmpsa.jmpsa_runner_offline
+
+# Normalise the local area13 parsed-detail records into a separate trial report
+.venv/bin/python -m jmpsa.jmpsa_normalise_trial
 ```
 
 Use `python -m jmpsa.<module>` rather than `python jmpsa/<module>.py` so Python resolves the `jmpsa` package imports correctly.

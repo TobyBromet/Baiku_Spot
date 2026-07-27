@@ -205,6 +205,21 @@ def test_normalise_closed_days(
         assert result["en"] == None
         assert result["jp"] == None
 
+
+def test_normalise_jmpsa_data_allows_missing_optional_fields(monkeypatch):
+    monkeypatch.setattr(
+        jmpsa_normaliser,
+        "get_note_summary",
+        lambda text: {"notes_en": [], "notes_jp": []},
+    )
+
+    result = jmpsa_normaliser.normalise_jmpsa_data({"address": "東京都杉並区"})
+
+    assert result["address"] == "東京都杉並区"
+    assert result["phone_number"] is None
+    assert result["opening_hours"]["hours"] == "unknown"
+    assert result["notes"] == {"notes_en": [], "notes_jp": []}
+
 """
 @pytest.mark.parametrize(
     ("raw_value", "expected"),
