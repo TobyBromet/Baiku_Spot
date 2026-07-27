@@ -344,3 +344,180 @@ NO_MAX_CC = {"max_displacement_cc": None}
 )
 def test_normalise_max_cc(source_text, expected):
     assert normalise_max_cc(source_text) == expected
+
+from jmpsa.normaliser_helpers.prices import normalise_price
+
+def context(day_type="all", period_label=None, start_time=None, end_time=None):
+    return {
+        "day_type": day_type,
+        "period_label": period_label,
+        "start_time": start_time,
+        "end_time": end_time,
+    }
+
+
+def base(price, minutes, **kwargs):
+    return {
+        "price_yen": price,
+        "duration_minutes": minutes,
+        **context(**kwargs),
+    }
+
+
+def maximum(price, period_type="unspecified", minutes=None, **kwargs):
+    return {
+        "price_yen": price,
+        "period_type": period_type,
+        "duration_minutes": minutes,
+        **context(**kwargs),
+    }
+
+
+def long_term(price, days, **kwargs):
+    return {
+        "price_yen": price,
+        "duration_days": days,
+        **context(**kwargs),
+    }
+
+
+@pytest.mark.parametrize(
+    ("source_text", "expected_base", "expected_maximums", "expected_long_term"),
+    [
+        (
+            "9:30〜18:00：平日500円/9h",
+            [base(500, 540, day_type="weekday", start_time="09:30", end_time="18:00")],
+            [],
+            [],
+        ),
+        (
+            "15分40円 当日最大500円",
+            [base(40, 15)],
+            [maximum(500, "calendar_day")],
+            [],
+        ),
+        (
+            "0:00〜24:00：平日700円/24h",
+            [base(700, 1440, day_type="weekday", start_time="00:00", end_time="24:00")],
+            [],
+            [],
+        ),
+        (
+            "15分40円 当日最大400円",
+            [base(40, 15)],
+            [maximum(400, "calendar_day")],
+            [],
+        ),
+        (
+            "終日 60分110円 24時間最大330円 30日間 4,400円",
+            [base(110, 60)],
+            [maximum(330, "rolling", 1440)],
+            [long_term(4400, 30)],
+        ),
+        (
+            "15分90円 当日最大900円",
+            [base(90, 15)],
+            [maximum(900, "calendar_day")],
+            [],
+        ),
+        (
+            "8:00～20:00 昼間最大800円 20:00～8:00 夜間最大300円",
+            [],
+            [
+                maximum(800, period_label="daytime", start_time="08:00", end_time="20:00"),
+                maximum(300, period_label="nighttime", start_time="20:00", end_time="08:00"),
+            ],
+            [],
+        ),
+        (
+            "8:00～20:00 昼間30分200円 最大1,000円",
+            [base(200, 30, period_label="daytime", start_time="08:00", end_time="20:00")],
+            [maximum(1000, period_label="daytime", start_time="08:00", end_time="20:00")],
+            [],
+        ),
+        (
+            "20:00～8:00 夜間60分100円 最大500円",
+            [base(100, 60, period_label="nighttime", start_time="20:00", end_time="08:00")],
+            [maximum(500, period_label="nighttime", start_time="20:00", end_time="08:00")],
+            [],
+        ),
+        (
+            "平日 30分200円 当日最大1,200円",
+            [base(200, 30, day_type="weekday")],
+            [maximum(1200, "calendar_day", day_type="weekday")],
+            [],
+        ),
+        (
+            "土日祝 30分300円 当日最大1,500円",
+            [base(300, 30, day_type="weekend_holiday")],
+            [maximum(1500, "calendar_day", day_type="weekend_holiday")],
+            [],
+        ),
+        (
+            "全日 1時間300円",
+            [base(300, 60)],
+            [],
+            [],
+        ),
+        (
+            "終日 300円/2h",
+            [base(300, 120)],
+            [],
+            [],
+        ),
+        (
+            "24時間最大1,000円",
+            [],
+            [maximum(1000, "rolling", 1440)],
+            [],
+        ),
+        (
+            "48時間最大1,800円",
+            [],
+            [maximum(1800, "rolling", 2880)],
+            [],
+        ),
+        (
+            "30日最大10,000円",
+            [],
+            [maximum(10000, "rolling", 43200)],
+            [],
+        ),
+        (
+            "30日間 4,400円",
+            [],
+            [],
+            [long_term(4400, 30)],
+        ),
+        (
+            "１５分４０円　当日最大５００円",
+            [base(40, 15)],
+            [maximum(500, "calendar_day")],
+            [],
+        ),
+        (
+            "",
+            [],
+            [],
+            [],
+        ),
+        (
+            None,
+            [],
+            [],
+            [],
+        ),
+    ],
+)
+def test_normalise_price(
+    source_text,
+    expected_base,
+    expected_maximums,
+    expected_long_term,
+):
+    result = normalise_price(source_text)
+
+    assert result["base_rates"] == expected_base
+    assert result["maximum_rates"] == expected_maximums
+    assert result["long_term_rates"] == expected_long_term
+    assert result["raw_price_text"] == source_text
