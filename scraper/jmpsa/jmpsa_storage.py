@@ -1,6 +1,6 @@
 from pathlib import Path
 import json
-from jmpsa_util import timestamp
+from .jmpsa_util import timestamp
 import datetime as dt
 
 SCRAPER_DIR = Path(__file__).resolve().parents[1]

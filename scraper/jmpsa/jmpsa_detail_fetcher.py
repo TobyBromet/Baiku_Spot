@@ -1,7 +1,7 @@
 import requests
 from pathlib import Path
 import re
-from jmpsa_util import timestamp
+from .jmpsa_util import timestamp
 
 example_params = {
     'detail_id': 'p-64217', 

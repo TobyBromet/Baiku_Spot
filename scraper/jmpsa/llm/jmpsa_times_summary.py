@@ -58,6 +58,7 @@ def get_jmpsa_times_summary(note: str) -> dict:
     print(f" ----- Duration: {execution_time}s -----")
     return json.loads(response.message.content)
 
-
+"""
 for note in EXAMPLE_TIMES:
     get_jmpsa_times_summary(note)
+"""

@@ -124,4 +124,6 @@ def get_note_summary(note: str) -> dict:
     print(f" ----- Duration: {execution_time}s -----")
     return json.loads(response.message.content)
 
+"""
 get_note_summary(example_note)
+"""

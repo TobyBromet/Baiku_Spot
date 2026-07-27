@@ -2,8 +2,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 import re
 import json
-from jmpsa_util import timestamp
-from jmpsa_util import convert_jp_key_to_en
+from .jmpsa_util import convert_jp_key_to_en, timestamp
 
 def parse_page(html):
     return BeautifulSoup(html, 'html.parser')

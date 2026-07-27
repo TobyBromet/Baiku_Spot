@@ -7,7 +7,6 @@ from jmpsa.jmpsa_normaliser import normalise_phone_number
 from jmpsa.jmpsa_normaliser import normalise_closed_days
 
 
-
 @pytest.mark.parametrize(
     ("raw_value", "expected"),
     [
@@ -345,7 +344,7 @@ NO_MAX_CC = {"max_displacement_cc": None}
 def test_normalise_max_cc(source_text, expected):
     assert normalise_max_cc(source_text) == expected
 
-from jmpsa.normaliser_helpers.prices import normalise_price
+from jmpsa.jmpsa_normaliser import normalise_price
 
 def context(day_type="all", period_label=None, start_time=None, end_time=None):
     return {

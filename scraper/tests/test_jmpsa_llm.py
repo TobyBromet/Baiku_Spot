@@ -1,8 +1,7 @@
 import json
-
 import pytest
 
-from llm.jmpsa_notes_summary import get_note_summary
+from jmpsa.llm.jmpsa_notes_summary import get_note_summary
 from tests.llm_examples.test_notes import NOTE_SUMMARY_TEST_CASES
 
 STRUCTURED_FIELDS = [

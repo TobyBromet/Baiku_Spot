@@ -4,13 +4,10 @@
 # Step 4 -> Pass the unstructured HTML to jmpsa_storage to save. 
 from pathlib import Path
 
-import jmpsa_storage
-import jmpsa_ward_fetcher
-import jmpsa_ward_parser
-import jmpsa_util
-from jmpsa_detail_fetcher import fetch_details
-from jmpsa_detail_parser import parse_details
-from jmpsa_enricher import enrich_run_records
+from . import jmpsa_storage, jmpsa_util, jmpsa_ward_fetcher, jmpsa_ward_parser
+from .jmpsa_detail_fetcher import fetch_details
+from .jmpsa_detail_parser import parse_details
+from .jmpsa_enricher import enrich_run_records
 
 example_params = {
   "ward": "suginami_test",
@@ -27,10 +24,10 @@ shibuya_params = {
   "section": "渋谷区"
 }
 
-example_ward_html = (
+EXAMPLE_WARD_HTML_PATH = (
     Path(__file__).resolve().parents[1]
     / "output/jmpsa/runs/2026-07-07/185201_tokyo_suginami_weekly/raw_search_html/combined.html"
-).read_text(encoding="utf-8")
+)
 
 def save_raw_html_step(run_folder, html):
   save_result = jmpsa_storage.save_ward_html(run_folder, html)
@@ -85,6 +82,7 @@ def save_enriched_data_step(run_folder, enriched_data_result):
   jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
 
 def scrape(example_params):
+  example_ward_html = EXAMPLE_WARD_HTML_PATH.read_text(encoding="utf-8")
 
   # Function 1 -> Create run filepath using jmpsa_storage function. 
   run_folder = jmpsa_storage.create_run_folder(example_params)
@@ -143,10 +141,11 @@ def scrape(example_params):
   save_enriched_data_step(run_folder, enrich_result)
 
 
-scrape(example_params)
+if __name__ == "__main__":
+  scrape(example_params)
 
 # Next steps 
 # -> Define additional manifest.json final data, and create example. 
 # -> Build json.save function into jmpsa_storage, that scans a dict, and updates the run json.
 # -> Update the runner logic to include dict object handling. 
-# -> Add the json return logic to the fetcher and parser files. 
+# -> Add the json return logic to the fetcher and parser files.

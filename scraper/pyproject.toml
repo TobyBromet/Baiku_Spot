@@ -1,0 +1,12 @@
+[project]
+name = "baiku-spot-scraper"
+version = "0.1.0"
+requires-python = ">=3.14"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = '-m "not llm"'
+markers = [
+    "llm: tests that call the local LLM and take a long time",
+]
