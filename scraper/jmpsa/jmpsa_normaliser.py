@@ -72,20 +72,62 @@ FULL_DAY_PATTERN = re.compile(
     r")"
 )
 
-def normalise_opening_hours(text):
-    if not text:
-        return "unknown"
-    
-    value = unicodedata.normalize("NFKC", text).strip()
-    match = FULL_DAY_PATTERN.search(value)
+TIME_RANGE_PATTERN = re.compile(
+    r"\d{1,2}\s*:\s*\d{2}\s*[～〜~\-－]\s*(?:翌朝?\s*)?\d{1,2}\s*:\s*\d{2}"
+)
 
-    if not match:
-        if not any(char.isdigit() for char in text):
-            return "unknown"
-        else:
-            return text
-    else:
-        return "24H"
+COMPLEX_OPENING_HOURS_PATTERN = re.compile(
+    r"(?:月|火|水|木|金|土|日)(?:曜日)?|平日|土日|祝日?|休日|翌|休憩|異な"
+)
+
+UNKNOWN_OPENING_HOURS_PATTERNS = (
+    "記載なし",
+    "情報なし",
+    "お問い合わせ",
+    "不明",
+)
+
+
+def opening_hours_result(raw_text, hours, ai=False, en=None, jp=None):
+    return {
+        "raw_text": raw_text,
+        "hours": hours,
+        "ai": ai,
+        "en": en,
+        "jp": jp,
+    }
+
+
+def normalise_opening_hours(text):
+    raw_text = "" if text is None else str(text)
+    display_value = raw_text.strip()
+    value = unicodedata.normalize("NFKC", display_value)
+
+    if not value or any(pattern in value for pattern in UNKNOWN_OPENING_HOURS_PATTERNS):
+        return opening_hours_result(raw_text, "unknown")
+
+    if FULL_DAY_PATTERN.search(value):
+        return opening_hours_result(raw_text, "24H")
+
+    time_ranges = TIME_RANGE_PATTERN.findall(value)
+    if not time_ranges:
+        return opening_hours_result(raw_text, "unknown")
+
+    is_complex = (
+        len(time_ranges) > 1
+        or bool(COMPLEX_OPENING_HOURS_PATTERN.search(value))
+    )
+    if not is_complex:
+        return opening_hours_result(raw_text, display_value)
+
+    summary = get_jmpsa_times_summary(display_value)
+    return opening_hours_result(
+        raw_text,
+        display_value,
+        ai=True,
+        en=summary["en"],
+        jp=summary["jp"],
+    )
 
 UNKNOWN_HOLIDAY_PATTERNS = (
     "記載なし",

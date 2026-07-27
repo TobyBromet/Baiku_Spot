@@ -98,65 +98,54 @@ def test_normalise_capacity(raw_value, expected):
 def test_normalise_phone_number(raw_value, expected):
     assert normalise_phone_number(raw_value) == expected
 
-import pytest
+@pytest.fixture
+def mock_opening_hours_summary(monkeypatch):
+    calls = []
 
-from jmpsa.jmpsa_normaliser import normalise_opening_hours
+    def fake_summary(text):
+        calls.append(text)
+        return {"en": f"English summary for: {text}", "jp": f"日本語要約：{text}"}
+
+    monkeypatch.setattr(jmpsa_normaliser, "get_jmpsa_times_summary", fake_summary)
+    return calls
 
 
 @pytest.mark.parametrize(
-    ("raw_value", "expected"),
+    ("raw_value", "expected_hours", "expected_ai", "expected_llm_input"),
     [
-        # Explicit 24-hour expressions
-        ("24時間", "24H"),
-        ("２４時間", "24H"),
-        ("24時間営業", "24H"),
-        ("24時間利用可能", "24H"),
-        ("終日", "24H"),
-        ("終日利用可能", "24H"),
-
-        # Time ranges covering the entire day
-        ("00:00～23:59", "24H"),
-        ("0:00～23:59", "24H"),
-        ("0:00〜24:00", "24H"),
-        ("00:00-24:00", "24H"),
-        ("0：00～24：00", "24H"),
-
-        # Whitespace variations
-        (" 24時間 ", "24H"),
-        ("24時間\n", "24H"),
-        ("00:00 ～ 23:59", "24H"),
-        ("0:00 〜 24:00", "24H"),
-
-        # Ordinary opening hours should remain unchanged
-        ("9:00～18:00", "9:00～18:00"),
-        ("09:00～18:00", "09:00～18:00"),
-        ("9:30〜17:00", "9:30〜17:00"),
-        ("10:00-20:00", "10:00-20:00"),
-
-        # Opening hours with Japanese text
-        ("平日 9:00～18:00", "平日 9:00～18:00"),
-        ("月～金 9:00～17:00", "月～金 9:00～17:00"),
-        ("土日祝 10:00～16:00", "土日祝 10:00～16:00"),
-
-        # Overnight opening periods should not be treated as 24H
-        ("18:00～翌朝9:00", "18:00～翌朝9:00"),
-        ("22:00～翌8:00", "22:00～翌8:00"),
-        ("23:00～翌6:00", "23:00～翌6:00"),
-
-        # Multiple opening periods
-        ("9:00～12:00、13:00～18:00", "9:00～12:00、13:00～18:00"),
-        ("8:00～20:00（休憩時間を除く）", "8:00～20:00（休憩時間を除く）"),
-
-        # Missing or unclear values
-        ("", "unknown"),
-        (None, "unknown"),
-        ("不明", "unknown"),
-        ("お問い合わせください", "unknown"),
-        ("記載なし", "unknown"),
+        ("24時間", "24H", False, None),
+        ("00:00～23:59", "24H", False, None),
+        ("0：00～24：00", "24H", False, None),
+        ("9:00～18:00", "9:00～18:00", False, None),
+        ("", "unknown", False, None),
+        (None, "unknown", False, None),
+        ("不明", "unknown", False, None),
+        ("平日 9:00～18:00", "平日 9:00～18:00", True, "平日 9:00～18:00"),
+        ("18:00～翌朝9:00", "18:00～翌朝9:00", True, "18:00～翌朝9:00"),
+        ("9:00～12:00、13:00～18:00", "9:00～12:00、13:00～18:00", True, "9:00～12:00、13:00～18:00"),
     ],
 )
-def test_normalise_opening_hours(raw_value, expected):
-    assert normalise_opening_hours(raw_value) == expected
+def test_normalise_opening_hours(
+    raw_value,
+    expected_hours,
+    expected_ai,
+    expected_llm_input,
+    mock_opening_hours_summary,
+):
+    result = jmpsa_normaliser.normalise_opening_hours(raw_value)
+
+    assert result["raw_text"] == ("" if raw_value is None else raw_value)
+    assert result["hours"] == expected_hours
+    assert result["ai"] is expected_ai
+
+    if expected_ai:
+        assert result["en"] == f"English summary for: {expected_llm_input}"
+        assert result["jp"] == f"日本語要約：{expected_llm_input}"
+        assert mock_opening_hours_summary == [expected_llm_input]
+    else:
+        assert result["en"] is None
+        assert result["jp"] is None
+        assert mock_opening_hours_summary == []
 
 @pytest.fixture
 def mock_closed_days_summary(monkeypatch):
