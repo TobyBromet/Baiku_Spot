@@ -37,6 +37,19 @@ cd /Users/tobiasbromet/code/Projects/baiku-spot/scraper
 
 Use `python -m jmpsa.<module>` rather than `python jmpsa/<module>.py` so Python resolves the `jmpsa` package imports correctly.
 
+## JMPSA detail pipeline
+
+Fresh detail pages follow this order in the offline workflow:
+
+1. Fetch and cache the raw detail HTML.
+2. Parse the detail page and save it under `output/jmpsa/parsed_details/area<id>/`.
+3. Normalise the freshly parsed `detail_data` and save it under `output/jmpsa/normalised_details/area<id>/`.
+4. Enrich the run's basic search records with cached parsed detail data.
+
+Normalised detail files contain cleaned detail-page information plus the
+record identifiers and fetch/parse timestamps. Enrichment remains a separate
+run-level step: it combines basic search-result fields with detail-page data.
+
 ## Install dependencies
 
 ```bash

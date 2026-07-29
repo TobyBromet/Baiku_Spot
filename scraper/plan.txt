@@ -71,6 +71,9 @@ output/
           enriched_records.json
             Basic records combined with parsed detail-page data.
             Written by jmpsa_enricher.py and read by jmpsa_transformer.py.
+        normaliser/
+          normalised_records.json
+            Uses enriched records and cleans it into usable and tagged formats. 
         transformed/
           rails_import.json
             Final Rails-importable JSON.

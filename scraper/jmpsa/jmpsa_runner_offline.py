@@ -8,6 +8,7 @@ from . import jmpsa_storage, jmpsa_util, jmpsa_ward_fetcher, jmpsa_ward_parser
 from .jmpsa_detail_fetcher import fetch_details
 from .jmpsa_detail_parser import parse_details
 from .jmpsa_enricher import enrich_run_records
+from .jmpsa_normaliser import normalise_parsed_details
 
 example_params = {
   "ward": "suginami_test",
@@ -67,6 +68,22 @@ def save_parsed_details_step(run_folder, prefectural_id, parsed_details_result):
   parsed_details_saved_result = jmpsa_storage.save_details_parsed_json(prefectural_id, parsed_details_result["data"])
   print("Saving parsed_details file paths to manifest")
   jmpsa_storage.update_manifest(run_folder, parsed_details_saved_result["manifest_update"])
+
+def normalise_and_save_details_step(run_folder, prefectural_id, parsed_details_result):
+  """Normalise only the detail pages freshly parsed during this run."""
+
+  print("Normalising freshly parsed detail records")
+  normalised_result = normalise_parsed_details(parsed_details_result["data"])
+  jmpsa_storage.update_manifest(run_folder, normalised_result["manifest_update"])
+
+  print("Saving normalised detail records")
+  save_result = jmpsa_storage.save_normalised_details(
+    prefectural_id,
+    normalised_result["data"],
+  )
+  jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
+
+  return normalised_result
 
 def save_check_detail_step(run_folder, check_result):
   jmpsa_storage.update_manifest(run_folder, check_result["manifest_update"])
@@ -135,7 +152,14 @@ def scrape(example_params):
   # Function 11 -> Save/update parsed record pages under parsed_details/details.jsonl
   save_parsed_details_step(run_folder, example_params["prefectural_id"], parsed_details_result)
 
-  # Function 12 -> start run enricher
+  # Function 12 -> Normalise and save only the detail pages parsed in this run
+  normalise_and_save_details_step(
+    run_folder,
+    example_params["prefectural_id"],
+    parsed_details_result,
+  )
+
+  # Function 13 -> start run enricher
   enrich_result = enrich_run_records(run_folder)
 
   save_enriched_data_step(run_folder, enrich_result)

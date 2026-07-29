@@ -4,6 +4,7 @@ import unicodedata
 from .llm.jmpsa_closed_days_summary import get_jmpsa_closed_days_summary
 from .llm.jmpsa_notes_summary import get_note_summary
 from .llm.jmpsa_times_summary import get_jmpsa_times_summary
+from .jmpsa_util import timestamp
 
 def normalise_parking_type(text):
 
@@ -701,10 +702,7 @@ def normalise_jmpsa_data(data):
     )
 
     return {
-        "address": {
-            "raw_text": raw_text(data.get("address")),
-            "value": data.get("address"),
-        },
+        "address": data.get("address"),
         "parking_type": {
             "raw_text": raw_text(parking_type_raw),
             "value": parking_type,
@@ -713,10 +711,7 @@ def normalise_jmpsa_data(data):
             "raw_text": raw_text(capacity_raw),
             "value": capacity,
         },
-        "phone_number": {
-            "raw_text": raw_text(phone_raw),
-            "value": phone_number,
-        },
+        "phone_number": phone_number,
         "closed_days": closed_days,
         "opening_hours": opening_hours,
         "prices": prices,
@@ -745,6 +740,37 @@ def normalise_jmpsa_data(data):
             },
         },
         "errors": errors,
+    }
+
+
+def normalise_parsed_details(parsed_details):
+    """Normalise freshly parsed JMPSA detail records for cache storage.
+
+    The parser's identifying and provenance fields stay at the top level.
+    Only ``detail_data`` is passed to the field-level normaliser.
+    """
+
+    normalised_records = []
+
+    for record in parsed_details:
+        normalised_records.append({
+            "name": record["name"],
+            "area_id": record["area_id"],
+            "detail_id": record["detail_id"],
+            "source_url": record["source_url"],
+            "fetched_at": record["fetched_at"],
+            "parsed_at": record["parsed_at"],
+            "normalised_at": timestamp(),
+            "normalised_data": normalise_jmpsa_data(record["detail_data"]),
+        })
+
+    return {
+        "data": normalised_records,
+        "manifest_update": {
+            "counts": {
+                "details_normalised": len(normalised_records),
+            },
+        },
     }
 
 detail_data = {

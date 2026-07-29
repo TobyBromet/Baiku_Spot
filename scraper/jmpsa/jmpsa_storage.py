@@ -49,7 +49,8 @@ def create_manifest(run_folder, params):
         "counts": {},
         "errors": [],
         "raw_detail_files": [],
-        "parsed_detail_files": []
+        "parsed_detail_files": [],
+        "normalised_detail_files": [],
     }
 
     file_path = (run_folder / "manifest.json")
@@ -140,6 +141,43 @@ def save_details_parsed_json(prefectural_id, spot_array):
     }
 
     return {"manifest_update": manifest_update}
+
+
+def save_normalised_details(prefectural_id, spot_array):
+    """Save normalised detail records alongside the parsed detail cache."""
+
+    folder_path = (
+        JMPSA_OUTPUT_DIRECTORY
+        / "normalised_details"
+        / f"area{prefectural_id}"
+    )
+    print(f"Saving {len(spot_array)} normalised detail files to {folder_path}")
+    folder_path.mkdir(parents=True, exist_ok=True)
+
+    normalised_detail_files = []
+
+    for spot in spot_array:
+        file_path = folder_path / f"{spot['detail_id']}.json"
+        file_path.write_text(
+            json.dumps(spot, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        normalised_detail_files.append({
+            "area_id": spot["area_id"],
+            "detail_id": spot["detail_id"],
+            "path": str(file_path),
+            "source_url": spot["source_url"],
+        })
+
+    return {
+        "manifest_update": {
+            "normalised_detail_files": normalised_detail_files,
+            "counts": {
+                "normalised_details_saved": len(normalised_detail_files),
+            },
+        },
+    }
+
 
 def check_cached_details(prefectural_id, details_search_array):
     folder_path = (JMPSA_OUTPUT_DIRECTORY / "parsed_details" / f"area{prefectural_id}")
