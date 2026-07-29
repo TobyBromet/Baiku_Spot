@@ -530,13 +530,216 @@ def normalise_price(value):
 
     return result
 
-def normalise_jmpsa_data(data):
+    def normalise_japanese_date(value):
+    if not value:
+        return None
 
-    normalised_data = {
+    text = unicodedata.normalize("NFKC", str(value)).strip()
+    match = JAPANESE_DATE_PATTERN.search(text)
+
+    if not match:
+        return None
+
+    try:
+        parsed_date = date(
+            year=int(match.group("year")),
+            month=int(match.group("month")),
+            day=int(match.group("day")),
+        )
+    except ValueError:
+        return None
+
+    return parsed_date.isoformat()
+
+def normalise_jmpsa_record(data):
+    """
+    Normalise one parsed JMPSA detail record.
+
+    Each field is processed independently. If one normaliser fails, the
+    original text is preserved, a safe fallback is returned, and the error
+    is recorded under `errors`.
+    """
+
+    if not isinstance(data, dict):
+        raise TypeError("JMPSA detail data must be a dictionary")
+
+    errors = {}
+
+    def raw_text(value):
+        return "" if value is None else str(value)
+
+    def safe_call(field_name, function, value, fallback):
+        try:
+            return function(value), True
+        except Exception as error:
+            errors[field_name] = {
+                "type": type(error).__name__,
+                "message": str(error),
+            }
+            return fallback, False
+
+    parking_type_raw = data.get("parking_type_raw")
+    capacity_raw = data.get("capacity_text")
+    phone_raw = data.get("phone_number")
+    closed_days_raw = data.get("closed_days_text")
+    opening_hours_raw = data.get("opening_hours_text")
+    price_raw = data.get("hourly_price_text")
+    restrictions_raw = data.get("vehicle_restrictions_text")
+    notes_raw = data.get("notes")
+    source_updated_raw = data.get("source_last_updated_text")
+
+
+    parking_type, _ = safe_call(
+        "parking_type",
+        normalise_parking_type,
+        parking_type_raw,
+        "unknown",
+    )
+
+    capacity, _ = safe_call(
+        "capacity",
+        normalise_capacity,
+        capacity_raw,
+        None,
+    )
+
+    phone_number, _ = safe_call(
+        "phone_number",
+        normalise_phone_number,
+        phone_raw,
+        None,
+    )
+
+    closed_days, _ = safe_call(
+        "closed_days",
+        normalise_closed_days,
+        closed_days_raw,
+        {
+            "raw_text": raw_text(closed_days_raw),
+            "check_url": None,
+            "holidays": None,
+            "ai": False,
+            "en": None,
+            "jp": None,
+        },
+    )
+
+    opening_hours, _ = safe_call(
+        "opening_hours",
+        normalise_opening_hours,
+        opening_hours_raw,
+        {
+            "raw_text": raw_text(opening_hours_raw),
+            "hours": "unknown",
+            "ai": False,
+            "en": None,
+            "jp": None,
+        },
+    )
+
+    prices, _ = safe_call(
+        "prices",
+        normalise_price,
+        price_raw,
+        {
+            "raw_price_text": price_raw,
+            "base_rates": [],
+            "maximum_rates": [],
+            "long_term_rates": [],
+        },
+    )
+
+    dimensions, _ = safe_call(
+        "dimensions",
+        normalise_dimensions,
+        restrictions_raw,
+        {
+            "max_length": None,
+            "max_width": None,
+            "max_height": None,
+        },
+    )
+
+    max_displacement, _ = safe_call(
+        "max_displacement",
+        normalise_max_cc,
+        restrictions_raw,
+        {
+            "max_displacement_cc": None,
+        },
+    )
+
+    source_updated, _ = safe_call(
+        "source_last_updated",
+        normalise_japanese_date,
+        source_updated_raw,
+        None,
+    )
+
+    notes_fallback = {
+        "reservation_required": None,
+        "has_covered_parking": None,
+        "has_engine_restrictions": None,
+        "supports_large": None,
+        "dimensions_length_cm": None,
+        "dimensions_width_cm": None,
+        "notes_en": [],
+        "notes_jp": [],
     }
 
-    return normalised_data
-    
+    notes_summary, notes_succeeded = safe_call(
+        "notes",
+        get_note_summary,
+        raw_text(notes_raw),
+        notes_fallback,
+    )
+
+    return {
+        "address": {
+            "raw_text": raw_text(data.get("address")),
+            "value": data.get("address"),
+        },
+        "parking_type": {
+            "raw_text": raw_text(parking_type_raw),
+            "value": parking_type,
+        },
+        "capacity": {
+            "raw_text": raw_text(capacity_raw),
+            "value": capacity,
+        },
+        "phone_number": {
+            "raw_text": raw_text(phone_raw),
+            "value": phone_number,
+        },
+        "closed_days": closed_days,
+        "opening_hours": opening_hours,
+        "prices": prices,
+        "vehicle_restrictions": {
+            "raw_text": raw_text(restrictions_raw),
+            "dimensions": dimensions,
+            "max_displacement": max_displacement,
+        },
+        "notes": {
+            "raw_text": raw_text(notes_raw),
+            "ai": notes_succeeded and bool(raw_text(notes_raw).strip()),
+            **notes_summary,
+        },
+        "operator": {
+            "raw_text": raw_text(data.get("operator_name")),
+            "name": data.get("operator_name"),
+        },
+        "location": {
+            "latitude": data.get("latitude"),
+            "longitude": data.get("longitude"),
+        },
+        "source": {
+            "last_updated": {
+                "raw_text": raw_text(source_updated_raw),
+                "value": source_updated,
+            },
+        },
+        "errors": errors,
+    }
 
 detail_data = {
       "address": "東京都杉並区成田東5丁目7-9",
@@ -549,6 +752,7 @@ detail_data = {
       "vehicle_restrictions_text": "排気量による制限はありません。詳細はリンク先をご確認ください。",
       "notes": "▼ご利用の際は駐車場予約サービス「akippa」のサイトよりご予約ください。https://www.akippa.com/parking/6dc6591c7575fbbabdebb118cd67bdc0?utm_source=jmpsa&utm_medium=referral&utm_campaign=jmpsa",
       "operator_name": "akippa株式会社",
+      "source_last_updated_text": "2025年1月8日"
 }
 
 """
