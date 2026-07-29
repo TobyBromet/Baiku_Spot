@@ -57,4 +57,4 @@ def enrich_run_records(run_folder):
     
     print(f"Detail files found: {combined_counter} \n Detail files missing: {uncombined_counter}")
 
-    return {"data": complete_records_array, "manifest_update": manifest_update}
+    return {"data": {"complete": complete_records_array, "incomplete": incomplete_records_array}, "manifest_update": manifest_update}

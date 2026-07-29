@@ -89,6 +89,8 @@ def save_check_detail_step(run_folder, check_result):
   jmpsa_storage.update_manifest(run_folder, check_result["manifest_update"])
 
 def save_enriched_data_step(run_folder, enriched_data_result):
+  """Save the enricher output and record its counts and path in the manifest."""
+
   print("Saving enriched data result to manifest")
   jmpsa_storage.update_manifest(run_folder, enriched_data_result["manifest_update"])
 
@@ -97,6 +99,8 @@ def save_enriched_data_step(run_folder, enriched_data_result):
 
   print("Saving enriched parking file location to manifest")
   jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
+
+  return save_result
 
 def scrape(example_params):
   example_ward_html = EXAMPLE_WARD_HTML_PATH.read_text(encoding="utf-8")
