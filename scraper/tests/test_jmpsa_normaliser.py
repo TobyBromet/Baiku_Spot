@@ -218,7 +218,12 @@ def test_normalise_jmpsa_data_allows_missing_optional_fields(monkeypatch):
     assert result["address"] == "東京都杉並区"
     assert result["phone_number"] is None
     assert result["opening_hours"]["hours"] == "unknown"
-    assert result["notes"] == {"notes_en": [], "notes_jp": []}
+    assert result["notes"] == {
+        "raw_text": "",
+        "ai": False,
+        "notes_en": [],
+        "notes_jp": [],
+    }
 
 """
 @pytest.mark.parametrize(
