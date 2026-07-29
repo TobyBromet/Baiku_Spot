@@ -1,5 +1,6 @@
 import re
 import unicodedata
+from datetime import date
 
 from .llm.jmpsa_closed_days_summary import get_jmpsa_closed_days_summary
 from .llm.jmpsa_notes_summary import get_note_summary

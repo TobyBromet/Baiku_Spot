@@ -206,6 +206,40 @@ def test_normalise_closed_days(
         assert result["jp"] == None
 
 
+@pytest.mark.parametrize(
+    ("raw_value", "expected"),
+    [
+        ("2024年1月10日", "2024-01-10"),
+        ("２０２６年７月２８日", "2026-07-28"),
+        ("最終更新日：2025年12月3日", "2025-12-03"),
+        ("2024年2月30日", None),
+        ("記載なし", None),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_normalise_japanese_date(raw_value, expected):
+    assert jmpsa_normaliser.normalise_japanese_date(raw_value) == expected
+
+
+def test_normalise_jmpsa_data_includes_normalised_source_date(monkeypatch):
+    monkeypatch.setattr(
+        jmpsa_normaliser,
+        "get_note_summary",
+        lambda text: {"notes_en": [], "notes_jp": []},
+    )
+
+    result = jmpsa_normaliser.normalise_jmpsa_data({
+        "source_last_updated_text": "2024年1月10日",
+    })
+
+    assert result["source"]["last_updated"] == {
+        "raw_text": "2024年1月10日",
+        "value": "2024-01-10",
+    }
+    assert "source_last_updated" not in result["errors"]
+
+
 def test_normalise_jmpsa_data_allows_missing_optional_fields(monkeypatch):
     monkeypatch.setattr(
         jmpsa_normaliser,
