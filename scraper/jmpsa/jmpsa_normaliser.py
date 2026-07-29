@@ -530,7 +530,7 @@ def normalise_price(value):
 
     return result
 
-    def normalise_japanese_date(value):
+def normalise_japanese_date(value):
     if not value:
         return None
 
@@ -551,7 +551,7 @@ def normalise_price(value):
 
     return parsed_date.isoformat()
 
-def normalise_jmpsa_record(data):
+def normalise_jmpsa_data(data):
     """
     Normalise one parsed JMPSA detail record.
 
