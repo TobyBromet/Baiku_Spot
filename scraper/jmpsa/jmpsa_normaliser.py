@@ -530,6 +530,12 @@ def normalise_price(value):
 
     return result
 
+JAPANESE_DATE_PATTERN = re.compile(
+    r"(?P<year>\d{4})\s*年\s*"
+    r"(?P<month>\d{1,2})\s*月\s*"
+    r"(?P<day>\d{1,2})\s*日"
+)
+
 def normalise_japanese_date(value):
     if not value:
         return None
