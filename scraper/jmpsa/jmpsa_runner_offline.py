@@ -153,7 +153,7 @@ def scrape(example_params):
   save_parsed_details_step(run_folder, example_params["prefectural_id"], parsed_details_result)
 
   # Function 12 -> Normalise and save only the detail pages parsed in this run
-  normalise_and_save_details_step(
+  normalised_result = normalise_and_save_details_step(
     run_folder,
     example_params["prefectural_id"],
     parsed_details_result,

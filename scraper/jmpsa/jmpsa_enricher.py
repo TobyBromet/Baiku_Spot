@@ -6,12 +6,14 @@
 from pathlib import Path
 import json
 
-def combine_record(record, detail_path):
+from .jmpsa_storage import JMPSA_OUTPUT_DIRECTORY
 
-    with open(detail_path, "r", encoding="utf-8") as file:
-        parsed_details = json.load(file)
+def combine_record(record, normalised_detail_path):
+
+    with open(normalised_detail_path, "r", encoding="utf-8") as file:
+        normalised_details = json.load(file)
         
-    record["detail_data"] = parsed_details["detail_data"]
+    record["normalised_data"] = normalised_details["normalised_data"]
     record["enriched"] = True
     return record
 
@@ -26,19 +28,25 @@ def enrich_run_records(run_folder):
     combined_counter = 0
     uncombined_counter = 0
 
-    records_array = []
+    complete_records_array = []
+    incomplete_records_array = []
 
     for record in basic_records_array:
-        parsed_detail_path = Path(f"../output/jmpsa/parsed_details/{record["area_id"]}/{record["detail_id"]}.json")
-        if parsed_detail_path.is_file():
+        normalised_detail_path = (
+            JMPSA_OUTPUT_DIRECTORY
+            / "normalised_details"
+            / record["area_id"]
+            / f"{record['detail_id']}.json"
+        )
+        if normalised_detail_path.is_file():
+            combined_record = combine_record(record, normalised_detail_path)
             combined_counter += 1
-            combined_record = combine_record(record, parsed_detail_path)
-            records_array.append(combined_record)
+            complete_records_array.append(combined_record)
             if combined_counter < 3:
                 print(combined_record)
         else:
             uncombined_counter += 1
-            records_array.append(record)
+            incomplete_records_array.append(record)
 
     manifest_update = {
         "counts": { 
@@ -49,4 +57,4 @@ def enrich_run_records(run_folder):
     
     print(f"Detail files found: {combined_counter} \n Detail files missing: {uncombined_counter}")
 
-    return {"data": records_array, "manifest_update": manifest_update}
+    return {"data": complete_records_array, "manifest_update": manifest_update}
