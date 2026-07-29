@@ -222,6 +222,55 @@ def test_normalise_japanese_date(raw_value, expected):
     assert jmpsa_normaliser.normalise_japanese_date(raw_value) == expected
 
 
+@pytest.mark.parametrize(
+    ("detail_data", "expected"),
+    [
+        (
+            {
+                "notes": (
+                    "ご予約ください。"
+                    "https://www.akippa.com/parking/example"
+                    "?utm_source=jmpsa&utm_medium=referral"
+                ),
+            },
+            (
+                "https://www.akippa.com/parking/example"
+                "?utm_source=jmpsa&utm_medium=referral"
+            ),
+        ),
+        (
+            {
+                "vehicle_restrictions_text": (
+                    "詳細：https://toku-p.earth-car.com/parking-detail/310012347。"
+                ),
+            },
+            "https://toku-p.earth-car.com/parking-detail/310012347",
+        ),
+        (
+            {
+                "other_detail_section": {
+                    "links": ["https://paraca.biz/parking/detail/2495"],
+                },
+            },
+            "https://paraca.biz/parking/detail/2495",
+        ),
+        (
+            {
+                "notes": (
+                    "JMPSA: https://www.jmpsa.or.jp/society/parking/area13/p-1.html "
+                    "Provider: https://provider.example/parking/1"
+                ),
+            },
+            "https://provider.example/parking/1",
+        ),
+        ({"notes": "URLの記載はありません"}, None),
+        ({"notes": None}, None),
+    ],
+)
+def test_extract_provider_url(detail_data, expected):
+    assert jmpsa_normaliser.extract_provider_url(detail_data) == expected
+
+
 def test_normalise_jmpsa_data_includes_normalised_source_date(monkeypatch):
     monkeypatch.setattr(
         jmpsa_normaliser,
@@ -238,6 +287,26 @@ def test_normalise_jmpsa_data_includes_normalised_source_date(monkeypatch):
         "value": "2024-01-10",
     }
     assert "source_last_updated" not in result["errors"]
+
+
+def test_normalise_jmpsa_data_includes_provider_url(monkeypatch):
+    monkeypatch.setattr(
+        jmpsa_normaliser,
+        "get_note_summary",
+        lambda text: {"notes_en": [], "notes_jp": []},
+    )
+
+    result = jmpsa_normaliser.normalise_jmpsa_data({
+        "notes": (
+            "ご利用の際は下記サイトをご確認ください。"
+            "https://paraca.biz/parking/detail/2495"
+        ),
+    })
+
+    assert result["source"]["provider_url"] == (
+        "https://paraca.biz/parking/detail/2495"
+    )
+    assert "provider_url" not in result["errors"]
 
 
 def test_normalise_jmpsa_data_allows_missing_optional_fields(monkeypatch):

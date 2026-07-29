@@ -1,6 +1,7 @@
 import re
 import unicodedata
 from datetime import date
+from urllib.parse import urlsplit
 
 from .llm.jmpsa_closed_days_summary import get_jmpsa_closed_days_summary
 from .llm.jmpsa_notes_summary import get_note_summary
@@ -559,6 +560,40 @@ def normalise_japanese_date(value):
 
     return parsed_date.isoformat()
 
+
+URL_PATTERN = re.compile(r"https?://[^\s\"'<>]+", flags=re.IGNORECASE)
+URL_TRAILING_PUNCTUATION = ".,;:!?、。)]}）］｝」』】〉》"
+
+
+def extract_provider_url(data):
+    """Return the first external provider URL found in parsed detail data."""
+
+    def text_values(value):
+        if isinstance(value, str):
+            yield value
+        elif isinstance(value, dict):
+            for nested_value in value.values():
+                yield from text_values(nested_value)
+        elif isinstance(value, (list, tuple)):
+            for nested_value in value:
+                yield from text_values(nested_value)
+
+    for text in text_values(data):
+        normalised_text = unicodedata.normalize("NFKC", text)
+
+        for match in URL_PATTERN.finditer(normalised_text):
+            url = match.group().rstrip(URL_TRAILING_PUNCTUATION)
+            hostname = (urlsplit(url).hostname or "").lower()
+
+            if hostname and not (
+                hostname == "jmpsa.or.jp"
+                or hostname.endswith(".jmpsa.or.jp")
+            ):
+                return url
+
+    return None
+
+
 def normalise_jmpsa_data(data):
     """
     Normalise one parsed JMPSA detail record.
@@ -684,6 +719,13 @@ def normalise_jmpsa_data(data):
         None,
     )
 
+    provider_url, _ = safe_call(
+        "provider_url",
+        extract_provider_url,
+        data,
+        None,
+    )
+
     notes_fallback = {
         "reservation_required": None,
         "has_covered_parking": None,
@@ -735,6 +777,7 @@ def normalise_jmpsa_data(data):
             "longitude": data.get("longitude"),
         },
         "source": {
+            "provider_url": provider_url,
             "last_updated": {
                 "raw_text": raw_text(source_updated_raw),
                 "value": source_updated,
