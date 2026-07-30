@@ -9,13 +9,20 @@ import json
 from .jmpsa_storage import JMPSA_OUTPUT_DIRECTORY
 
 def combine_record(record, normalised_detail_path):
-
     with open(normalised_detail_path, "r", encoding="utf-8") as file:
-        normalised_details = json.load(file)
-        
-    record["normalised_data"] = normalised_details["normalised_data"]
-    record["enriched"] = True
-    return record
+        normalised_record = json.load(file)
+
+    basic_data = record.get("basic_data", {})
+
+    return {
+        **record,
+        "name": basic_data.get("name", normalised_record.get("name")),
+        "fetched_at": normalised_record.get("fetched_at"),
+        "parsed_at": normalised_record.get("parsed_at"),
+        "normalised_at": normalised_record.get("normalised_at"),
+        "normalised_data": normalised_record["normalised_data"],
+        "enriched": True,
+    }
 
 def enrich_run_records(run_folder):
     print(run_folder)

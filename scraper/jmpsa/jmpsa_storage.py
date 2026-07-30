@@ -245,6 +245,29 @@ def save_enriched(file_path, data):
     return {"manifest_update": { "files": {"enriched_records": f"{file_path}"}}}
 
 
+def save_transformed(run_folder, data):
+    """Save the current run's complete records in Rails-importable form."""
+    folder_path = run_folder / "transformed"
+    folder_path.mkdir(parents=True, exist_ok=True)
+
+    file_path = folder_path / "rails_import.json"
+    file_path.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    return {
+        "manifest_update": {
+            "files": {
+                "transformed_records": str(file_path),
+            },
+            "counts": {
+                "records_transformed": len(data),
+            },
+        },
+    }
+
+
 def update_manifest(path, manifest_update):
     manifest_file = path / "manifest.json"
     print(manifest_file)

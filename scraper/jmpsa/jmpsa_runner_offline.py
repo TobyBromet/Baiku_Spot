@@ -9,6 +9,7 @@ from .jmpsa_detail_fetcher import fetch_details
 from .jmpsa_detail_parser import parse_details
 from .jmpsa_enricher import enrich_run_records
 from .jmpsa_normaliser import normalise_parsed_details
+from .jmpsa_transformer import transform_data
 
 example_params = {
   "ward": "suginami_test",
@@ -102,6 +103,24 @@ def save_enriched_data_step(run_folder, enriched_data_result):
 
   return save_result
 
+def transform_and_save_data_step(run_folder, enriched_data_result):
+  """Transform only complete records detected in the current run."""
+
+  complete_records = enriched_data_result["data"]["complete"]
+  transformed_records = transform_data(complete_records)
+
+  print("Saving Rails import records")
+  save_result = jmpsa_storage.save_transformed(
+    run_folder,
+    transformed_records,
+  )
+  jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
+
+  return {
+    "data": transformed_records,
+    **save_result,
+  }
+
 def scrape(example_params):
   example_ward_html = EXAMPLE_WARD_HTML_PATH.read_text(encoding="utf-8")
 
@@ -167,6 +186,7 @@ def scrape(example_params):
   enrich_result = enrich_run_records(run_folder)
 
   save_enriched_data_step(run_folder, enrich_result)
+  transform_and_save_data_step(run_folder, enrich_result)
 
 
 if __name__ == "__main__":
