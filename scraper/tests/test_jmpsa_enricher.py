@@ -2,7 +2,7 @@ import json
 
 import jmpsa.jmpsa_enricher as jmpsa_enricher
 from jmpsa import jmpsa_storage
-from jmpsa.jmpsa_runner_offline import (
+from jmpsa.jmpsa_runner import (
     save_enriched_data_step,
     transform_and_save_data_step,
 )
@@ -138,7 +138,7 @@ def test_transform_and_save_data_step_uses_only_complete_run_records(
         return [{"source": {"detail_id": records[0]["detail_id"]}}]
 
     monkeypatch.setattr(
-        "jmpsa.jmpsa_runner_offline.transform_data",
+        "jmpsa.jmpsa_runner.transform_data",
         fake_transform,
     )
 

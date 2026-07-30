@@ -1,6 +1,7 @@
 import requests
-from pathlib import Path
-import re
+import time
+
+from .jmpsa_util import RequestLimitReached
 
 example_params = {
   "ward": "suginami",
@@ -10,7 +11,7 @@ example_params = {
   "section": "杉並区"
 }
 
-def fetch_html(params):
+def fetch_html(params, request_budget=None):
     ward = params.get("ward")
     prefectural_id = params.get("prefectural_id")
     section = params.get("section")
@@ -27,6 +28,8 @@ def fetch_html(params):
 
     print(f"Searching {ward} ward for {query_type} parking @ JMPSA")
     print("Fetching url...")
+    if request_budget is not None:
+        request_budget.consume()
     response = requests.get(url, timeout=(3, 10))
     response.raise_for_status()
 
@@ -35,7 +38,12 @@ def fetch_html(params):
     print("Checking for additional results")
     if has_load_more(html) == True:
         print("Fetching additional results")
-        additional_results = fetch_additional_results(section, prefectural_id, query_id)
+        additional_results = fetch_additional_results(
+            section,
+            prefectural_id,
+            query_id,
+            request_budget=request_budget,
+        )
         html = html + "\n\n" + additional_results
 
     return html
@@ -47,7 +55,12 @@ def has_load_more(response):
     
     return False
 
-def fetch_additional_results(section, prefectural_id, query_id):
+def fetch_additional_results(
+    section,
+    prefectural_id,
+    query_id,
+    request_budget=None,
+):
     offset = 1
     additional_results = []
     params = {
@@ -62,6 +75,8 @@ def fetch_additional_results(section, prefectural_id, query_id):
 
     while True:
         try:
+            if request_budget is not None:
+                request_budget.consume()
             response = requests.get(
             "https://www.jmpsa.or.jp/assets/module/maplist.php",
             params=params,
@@ -69,6 +84,9 @@ def fetch_additional_results(section, prefectural_id, query_id):
             response.raise_for_status()
             if "p-parking-prefecture-wrap" not in response.text:
                 break
+        except RequestLimitReached:
+            print("Request limit reached; additional result pages were skipped")
+            break
         except requests.exceptions.RequestException as error:
             print(error)
             break

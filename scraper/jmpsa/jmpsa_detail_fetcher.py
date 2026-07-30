@@ -1,7 +1,5 @@
 import requests
-from pathlib import Path
-import re
-from .jmpsa_util import timestamp
+from .jmpsa_util import RequestLimitReached, timestamp
 
 example_params = {
     'detail_id': 'p-64217', 
@@ -10,19 +8,20 @@ example_params = {
     }
 
 # it's gonna be an array with {fresh: missing: stale:}
-def fetch_details(data):
+def fetch_details(data, request_budget=None):
 
     missing_html = []
     stale_html = []
 
-    test_counter = 0
-
     for spot in data:
-        test_counter += 1
-        if test_counter > 3:
+        try:
+            if request_budget is not None:
+                request_budget.consume()
+        except RequestLimitReached:
+            print("Request limit reached; remaining detail pages were skipped")
             break
+
         html = fetch_detail_html(spot)
-        fetched_at = timestamp()
         spot["html"] = html
         spot["fetched_at"] = timestamp()
         if spot["cache_status"] == "missing":
@@ -34,7 +33,10 @@ def fetch_details(data):
         "detail_cache": {
             "fetched": len(missing_html) + len(stale_html),
             "fetches_from_stale": len(stale_html),
-            "fetches_from_missing": len(missing_html)
+            "fetches_from_missing": len(missing_html),
+            "skipped_by_request_limit": (
+                len(data) - len(missing_html) - len(stale_html)
+            ),
         },
 
         "counts": {

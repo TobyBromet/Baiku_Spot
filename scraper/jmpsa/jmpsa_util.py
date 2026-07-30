@@ -2,6 +2,31 @@ from pathlib import Path
 import datetime as dt
 
 
+class RequestLimitReached(RuntimeError):
+  """Raised before an HTTP request would exceed the run budget."""
+
+
+class RequestBudget:
+  def __init__(self, limit):
+    if not isinstance(limit, int) or isinstance(limit, bool) or limit < 0:
+      raise ValueError("request limit must be a non-negative integer")
+
+    self.limit = limit
+    self.used = 0
+
+  @property
+  def remaining(self):
+    return self.limit - self.used
+
+  def consume(self):
+    if self.remaining <= 0:
+      raise RequestLimitReached(
+        f"HTTP request limit of {self.limit} has been reached"
+      )
+
+    self.used += 1
+
+
 def create_details_search_array(basic_records_parsed):
 
   details_check_array = []
