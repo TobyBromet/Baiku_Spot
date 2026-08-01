@@ -1,38 +1,55 @@
 class CreateParkingSpots < ActiveRecord::Migration[8.1]
   def change
     create_table :parking_spots do |t|
-      # location
-      t.string :name
-      t.string :address
-      t.decimal :latitude, precision: 10, scale: 6
-      t.decimal :longitude, precision: 10, scale: 6
+      t.string :source_site, null: false
+      t.string :source_area_id, null: false
+      t.string :source_detail_id, null: false
+      t.string :listing_url, null: false
+      t.string :provider_url
+      t.date :source_last_updated_on
+      t.datetime :fetched_at
+      t.datetime :parsed_at
+      t.datetime :normalised_at
+      t.string :listing_status, null: false, default: "active"
+      t.datetime :last_seen_at
+      t.datetime :missing_since_at
 
-      # parking spot information
-      t.string :parking_type
-      t.string :reservation_required
-      t.string :accepts_card
-      t.string :price_text
-      t.text :raw_source_text
-
-      # bike specifications
-      t.string :supports_over_125cc
-      t.integer :max_bike_length_cm
-      t.integer :max_bike_width_cm
-
-      # contact information
+      t.string :name, null: false
+      t.string :address, null: false
+      t.decimal :latitude, precision: 10, scale: 7, null: false
+      t.decimal :longitude, precision: 10, scale: 7, null: false
+      t.string :parking_type, null: false
+      t.integer :capacity
       t.string :phone_number
+      t.string :opening_hours
+      t.boolean :reservation_required
       t.string :operator_name
-      t.string :operator_url
-      t.string :source_url
-      t.string :source_name
 
-      # time updated
-      t.datetime :last_scraped_at
-      t.datetime :last_verified_at
+      t.boolean :has_regular_closures
+      t.text :availability_details_en
+      t.text :availability_details_jp
+      t.boolean :availability_ai, null: false, default: false
 
-      # other
-      t.text :notes
+      t.boolean :supports_over_125cc
+      t.boolean :supports_large_motorcycles
+      t.integer :max_length_cm
+      t.integer :max_width_cm
+      t.integer :max_height_cm
+      t.integer :max_displacement_cc
+      t.boolean :covered
+      t.boolean :vehicle_restrictions_ai, null: false, default: false
+
+      t.jsonb :notes_en, null: false, default: []
+      t.jsonb :notes_jp, null: false, default: []
+      t.boolean :notes_ai, null: false, default: false
+      t.jsonb :source_evidence, null: false, default: {}
+
       t.timestamps
     end
+
+    add_index :parking_spots,
+              [ :source_site, :source_area_id, :source_detail_id ],
+              unique: true,
+              name: "index_parking_spots_on_source_identity"
   end
 end

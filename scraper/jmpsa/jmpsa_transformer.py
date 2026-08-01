@@ -88,6 +88,7 @@ def transform_data(normalised_spot_array):
             },
             "vehicle_restrictions": {
                 "ai": notes.get("ai", False),
+                "supports_over_125cc": True,
                 "max_length_cm": dimensions.get("max_length"),
                 "max_width_cm": dimensions.get("max_width"),
                 "max_height_cm": dimensions.get("max_height"),

@@ -49,6 +49,7 @@ def test_transform_data_maps_normalised_record_to_rails_import_shape():
     }
     assert transformed["vehicle_restrictions"] == {
         "ai": True,
+        "supports_over_125cc": True,
         "max_length_cm": None,
         "max_width_cm": None,
         "max_height_cm": None,

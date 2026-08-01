@@ -10,32 +10,69 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_12_043849) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
-  create_table "parking_spots", force: :cascade do |t|
-    t.string "accepts_card"
-    t.string "address"
+  create_table "parking_rates", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.datetime "last_scraped_at"
-    t.datetime "last_verified_at"
-    t.decimal "latitude", precision: 10, scale: 6
-    t.decimal "longitude", precision: 10, scale: 6
-    t.integer "max_bike_length_cm"
-    t.integer "max_bike_width_cm"
-    t.string "name"
-    t.text "notes"
-    t.string "operator_name"
-    t.string "operator_url"
-    t.string "parking_type"
-    t.string "phone_number"
-    t.string "price_text"
-    t.text "raw_source_text"
-    t.string "reservation_required"
-    t.string "source_name"
-    t.string "source_url"
-    t.string "supports_over_125cc"
+    t.string "day_type", null: false
+    t.integer "duration_days"
+    t.integer "duration_minutes"
+    t.integer "duration_months"
+    t.string "end_time"
+    t.bigint "parking_spot_id", null: false
+    t.string "period_type"
+    t.integer "price_yen", null: false
+    t.string "rate_type", null: false
+    t.string "start_time"
     t.datetime "updated_at", null: false
+    t.index ["parking_spot_id"], name: "index_parking_rates_on_parking_spot_id"
   end
+
+  create_table "parking_spots", force: :cascade do |t|
+    t.string "address", null: false
+    t.boolean "availability_ai", default: false, null: false
+    t.text "availability_details_en"
+    t.text "availability_details_jp"
+    t.integer "capacity"
+    t.boolean "covered"
+    t.datetime "created_at", null: false
+    t.datetime "fetched_at"
+    t.boolean "has_regular_closures"
+    t.datetime "last_seen_at"
+    t.decimal "latitude", precision: 10, scale: 7, null: false
+    t.string "listing_status", default: "active", null: false
+    t.string "listing_url", null: false
+    t.decimal "longitude", precision: 10, scale: 7, null: false
+    t.integer "max_displacement_cc"
+    t.integer "max_height_cm"
+    t.integer "max_length_cm"
+    t.integer "max_width_cm"
+    t.datetime "missing_since_at"
+    t.string "name", null: false
+    t.datetime "normalised_at"
+    t.boolean "notes_ai", default: false, null: false
+    t.jsonb "notes_en", default: [], null: false
+    t.jsonb "notes_jp", default: [], null: false
+    t.string "opening_hours"
+    t.string "operator_name"
+    t.string "parking_type", null: false
+    t.datetime "parsed_at"
+    t.string "phone_number"
+    t.string "provider_url"
+    t.boolean "reservation_required"
+    t.string "source_area_id", null: false
+    t.string "source_detail_id", null: false
+    t.jsonb "source_evidence", default: {}, null: false
+    t.date "source_last_updated_on"
+    t.string "source_site", null: false
+    t.boolean "supports_large_motorcycles"
+    t.boolean "supports_over_125cc"
+    t.datetime "updated_at", null: false
+    t.boolean "vehicle_restrictions_ai", default: false, null: false
+    t.index ["source_site", "source_area_id", "source_detail_id"], name: "index_parking_spots_on_source_identity", unique: true
+  end
+
+  add_foreign_key "parking_rates", "parking_spots"
 end
