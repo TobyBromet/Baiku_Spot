@@ -28,6 +28,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
     t.string "start_time"
     t.datetime "updated_at", null: false
     t.index ["parking_spot_id"], name: "index_parking_rates_on_parking_spot_id"
+    t.check_constraint "day_type::text = ANY (ARRAY['all'::character varying, 'weekday'::character varying, 'weekend'::character varying, 'saturday'::character varying, 'sunday'::character varying, 'holiday'::character varying, 'weekend_holiday'::character varying, 'unknown'::character varying]::text[])", name: "parking_rates_day_type_allowed"
+    t.check_constraint "duration_days IS NULL OR duration_days > 0", name: "parking_rates_duration_days_positive"
+    t.check_constraint "duration_minutes IS NULL OR duration_minutes > 0", name: "parking_rates_duration_minutes_positive"
+    t.check_constraint "duration_months IS NULL OR duration_months > 0", name: "parking_rates_duration_months_positive"
+    t.check_constraint "period_type IS NULL OR (period_type::text = ANY (ARRAY['calendar_day'::character varying, 'rolling'::character varying, 'unspecified'::character varying]::text[]))", name: "parking_rates_period_type_allowed"
+    t.check_constraint "price_yen >= 0", name: "parking_rates_price_yen_non_negative"
+    t.check_constraint "rate_type::text = ANY (ARRAY['base'::character varying, 'maximum'::character varying, 'long_term'::character varying, 'monthly'::character varying]::text[])", name: "parking_rates_rate_type_allowed"
+    t.check_constraint "start_time IS NULL AND end_time IS NULL OR start_time IS NOT NULL AND end_time IS NOT NULL", name: "parking_rates_time_boundaries_paired"
   end
 
   create_table "parking_spots", force: :cascade do |t|
@@ -72,6 +80,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
     t.datetime "updated_at", null: false
     t.boolean "vehicle_restrictions_ai", default: false, null: false
     t.index ["source_site", "source_area_id", "source_detail_id"], name: "index_parking_spots_on_source_identity", unique: true
+    t.check_constraint "capacity IS NULL OR capacity >= 0", name: "parking_spots_capacity_non_negative"
+    t.check_constraint "latitude >= '-90'::integer::numeric AND latitude <= 90::numeric", name: "parking_spots_latitude_in_range"
+    t.check_constraint "longitude >= '-180'::integer::numeric AND longitude <= 180::numeric", name: "parking_spots_longitude_in_range"
+    t.check_constraint "max_displacement_cc IS NULL OR max_displacement_cc > 0", name: "parking_spots_max_displacement_cc_positive"
+    t.check_constraint "max_height_cm IS NULL OR max_height_cm > 0", name: "parking_spots_max_height_cm_positive"
+    t.check_constraint "max_length_cm IS NULL OR max_length_cm > 0", name: "parking_spots_max_length_cm_positive"
+    t.check_constraint "max_width_cm IS NULL OR max_width_cm > 0", name: "parking_spots_max_width_cm_positive"
+    t.check_constraint "parking_type::text = ANY (ARRAY['temporary'::character varying, 'monthly'::character varying, 'mixed'::character varying, 'unknown'::character varying]::text[])", name: "parking_spots_parking_type_allowed"
   end
 
   add_foreign_key "parking_rates", "parking_spots"

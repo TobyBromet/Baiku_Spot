@@ -51,5 +51,30 @@ class CreateParkingSpots < ActiveRecord::Migration[8.1]
               [ :source_site, :source_area_id, :source_detail_id ],
               unique: true,
               name: "index_parking_spots_on_source_identity"
+
+    add_check_constraint :parking_spots,
+                         "latitude BETWEEN -90 AND 90",
+                         name: "parking_spots_latitude_in_range"
+    add_check_constraint :parking_spots,
+                         "longitude BETWEEN -180 AND 180",
+                         name: "parking_spots_longitude_in_range"
+    add_check_constraint :parking_spots,
+                         "capacity IS NULL OR capacity >= 0",
+                         name: "parking_spots_capacity_non_negative"
+    add_check_constraint :parking_spots,
+                         "parking_type IN ('temporary', 'monthly', 'mixed', 'unknown')",
+                         name: "parking_spots_parking_type_allowed"
+    add_check_constraint :parking_spots,
+                         "max_length_cm IS NULL OR max_length_cm > 0",
+                         name: "parking_spots_max_length_cm_positive"
+    add_check_constraint :parking_spots,
+                         "max_width_cm IS NULL OR max_width_cm > 0",
+                         name: "parking_spots_max_width_cm_positive"
+    add_check_constraint :parking_spots,
+                         "max_height_cm IS NULL OR max_height_cm > 0",
+                         name: "parking_spots_max_height_cm_positive"
+    add_check_constraint :parking_spots,
+                         "max_displacement_cc IS NULL OR max_displacement_cc > 0",
+                         name: "parking_spots_max_displacement_cc_positive"
   end
 end

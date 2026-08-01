@@ -27,7 +27,11 @@ def _transform_prices(prices):
         for rate in prices.get(source_key, []):
             transformed_prices.append({
                 "rate_type": rate_type,
-                **rate,
+                **{
+                    key: value
+                    for key, value in rate.items()
+                    if key != "period_label"
+                },
             })
 
     return transformed_prices

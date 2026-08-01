@@ -63,7 +63,6 @@ def test_transform_data_maps_normalised_record_to_rails_import_shape():
             "price_yen": 62,
             "duration_minutes": 15,
             "day_type": "all",
-            "period_label": None,
             "start_time": None,
             "end_time": None,
         },
@@ -73,7 +72,6 @@ def test_transform_data_maps_normalised_record_to_rails_import_shape():
             "period_type": "calendar_day",
             "duration_minutes": None,
             "day_type": "all",
-            "period_label": None,
             "start_time": None,
             "end_time": None,
         },
@@ -130,7 +128,6 @@ def test_transform_data_preserves_long_term_rates_and_invalid_coordinates():
         "price_yen": 5000,
         "duration_days": 7,
         "day_type": "all",
-        "period_label": None,
         "start_time": None,
         "end_time": None,
     }
