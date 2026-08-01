@@ -121,6 +121,32 @@ def transform_data(normalised_spot_array):
     return transformed_spots
 
 
+def transform_batch(
+    normalised_spot_array,
+    *,
+    run_id,
+    observed_at,
+    scope,
+    search_complete,
+):
+    """Wrap transformed records in the self-contained Rails import contract."""
+    return {
+        "import": {
+            "schema_version": 1,
+            "source_site": "JMPSA",
+            "run_id": run_id,
+            "observed_at": observed_at,
+            "scope": {
+                "area_id": scope["area_id"],
+                "section": scope["section"],
+                "parking_type": scope["parking_type"],
+            },
+            "search_complete": search_complete,
+        },
+        "records": transform_data(normalised_spot_array),
+    }
+
+
 
 normalised_example = {
   "name": "【予約制：akippa】千田邸_阿佐谷南3丁目駐車場",

@@ -74,7 +74,9 @@ def test_live_scrape_uses_default_request_limit(monkeypatch):
             {"request_limit": jmpsa_runner.DEFAULT_REQUEST_LIMIT},
         )
     ]
-    assert result["request_budget"]["limit"] == 25
+    assert result["request_budget"]["limit"] == (
+        jmpsa_runner.DEFAULT_REQUEST_LIMIT
+    )
 
 
 def test_live_scrape_rejects_zero_request_limit():

@@ -5,14 +5,14 @@ from .jmpsa_detail_fetcher import fetch_details
 from .jmpsa_detail_parser import parse_details
 from .jmpsa_enricher import enrich_run_records
 from .jmpsa_normaliser import normalise_parsed_details
-from .jmpsa_transformer import transform_data
+from .jmpsa_transformer import transform_batch
 
 
 DEFAULT_REQUEST_LIMIT = 100000
 
 example_params = {
   "ward": "suginami",
-  "query_type": "weekly",
+  "query_type": "temporary",
   "prefecture": "tokyo",
   "prefectural_id": 13,
   "section": "杉並区"
@@ -113,18 +113,35 @@ def save_enriched_data_step(run_folder, enriched_data_result):
   return save_result
 
 
-def transform_and_save_data_step(run_folder, enriched_data_result):
+def transform_and_save_data_step(
+  run_folder,
+  enriched_data_result,
+  *,
+  search_complete,
+):
   """Transform only complete records detected in the current run."""
   complete_records = enriched_data_result["data"]["complete"]
-  transformed_records = transform_data(complete_records)
+  manifest = jmpsa_storage.read_manifest(run_folder)
+  params = manifest["params"]
+  transformed_batch = transform_batch(
+    complete_records,
+    run_id=manifest["run_id"],
+    observed_at=manifest["created_at"],
+    scope={
+      "area_id": f"area{params['prefectural_id']}",
+      "section": params["section"],
+      "parking_type": params["query_type"],
+    },
+    search_complete=search_complete,
+  )
   save_result = jmpsa_storage.save_transformed(
     run_folder,
-    transformed_records,
+    transformed_batch,
   )
   jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
 
   return {
-    "data": transformed_records,
+    "data": transformed_batch,
     **save_result,
   }
 
@@ -165,10 +182,14 @@ def run_pipeline(
   jmpsa_storage.create_manifest(run_folder, params)
 
   if ward_html is None:
-    ward_html = jmpsa_ward_fetcher.fetch_html(
+    search_result = jmpsa_ward_fetcher.fetch_html(
       params,
       request_budget=request_budget,
     )
+    ward_html = search_result["html"]
+    search_complete = search_result["search_complete"]
+  else:
+    search_complete = False
 
   save_raw_html_step(run_folder, ward_html)
 
@@ -220,6 +241,7 @@ def run_pipeline(
   transformed_result = transform_and_save_data_step(
     run_folder,
     enriched_result,
+    search_complete=search_complete,
   )
 
   request_manifest_update = {

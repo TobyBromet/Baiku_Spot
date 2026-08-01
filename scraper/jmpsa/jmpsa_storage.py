@@ -9,7 +9,7 @@ JMPSA_OUTPUT_DIRECTORY = SCRAPER_DIR / "output" / "jmpsa"
 
 example_params = {
   "ward": "suginami",
-  "query_type": "weekly",
+  "query_type": "temporary",
   "prefecture": "tokyo",
   "prefectural_id": 13,
   "section": "杉並区"
@@ -245,14 +245,14 @@ def save_enriched(file_path, data):
     return {"manifest_update": { "files": {"enriched_records": f"{file_path}"}}}
 
 
-def save_transformed(run_folder, data):
+def save_transformed(run_folder, batch):
     """Save the current run's complete records in Rails-importable form."""
     folder_path = run_folder / "transformed"
     folder_path.mkdir(parents=True, exist_ok=True)
 
     file_path = folder_path / "rails_import.json"
     file_path.write_text(
-        json.dumps(data, ensure_ascii=False, indent=2),
+        json.dumps(batch, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
 
@@ -262,10 +262,15 @@ def save_transformed(run_folder, data):
                 "transformed_records": str(file_path),
             },
             "counts": {
-                "records_transformed": len(data),
+                "records_transformed": len(batch["records"]),
             },
         },
     }
+
+
+def read_manifest(run_folder):
+    manifest_path = run_folder / "manifest.json"
+    return json.loads(manifest_path.read_text(encoding="utf-8"))
 
 
 def update_manifest(path, manifest_update):
@@ -293,7 +298,7 @@ def update_manifest(path, manifest_update):
 
 
 example_manifest = {
-  "run_id": "2026-07-07_192640_tokyo_suginami_test_weekly",
+  "run_id": "2026-07-07_192640_tokyo_suginami_test_temporary",
   "source": "jmpsa",
   "created_at": "2026-07-07_192640",
   "updated_at": "2026-07-07_192640",
@@ -301,7 +306,7 @@ example_manifest = {
   "status": "started",
   "params": {
     "ward": "suginami_test",
-    "query_type": "weekly",
+    "query_type": "temporary",
     "prefecture": "tokyo",
     "prefectural_id": 13,
     "section": "杉並区"

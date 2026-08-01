@@ -111,6 +111,16 @@ class ParkingSpotTest < ActiveSupport::TestCase
     assert_includes spot.errors[:parking_type], "is not included in the list"
   end
 
+  test "rejects an unsupported listing status" do
+    spot = ParkingSpot.new(
+      valid_parking_spot_attributes(listing_status: "missing")
+    )
+
+    assert_not spot.valid?
+    assert_includes spot.errors[:listing_status],
+                    "is not included in the list"
+  end
+
   test "requires note arrays and a source evidence object" do
     invalid_containers = {
       notes_en: {},

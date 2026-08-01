@@ -3,9 +3,23 @@ import time
 
 from .jmpsa_util import RequestLimitReached
 
+
+QUERY_TYPE_IDS = {
+    "temporary": "1",
+    "monthly": "2",
+}
+
+
+def build_search_url(params):
+    query_id = QUERY_TYPE_IDS[params["query_type"]]
+    return (
+        "https://www.jmpsa.or.jp/society/parking/"
+        f"area{params['prefectural_id']}/{params['section']}-{query_id}.html"
+    )
+
 example_params = {
   "ward": "suginami",
-  "query_type": "weekly",
+  "query_type": "temporary",
   "prefecture": "tokyo",
   "prefectural_id": 13,
   "section": "杉並区"
@@ -17,14 +31,9 @@ def fetch_html(params, request_budget=None):
     section = params.get("section")
     query_type = params.get("query_type")
   
-    QUERY_TYPE_IDS = {
-        "weekly": "1",
-        "monthly": "2",
-    }
-
-    query_id = QUERY_TYPE_IDS.get(query_type)
-
-    url = f"https://www.jmpsa.or.jp/society/parking/area{prefectural_id}/{section}-{query_id}.html"
+    query_id = QUERY_TYPE_IDS[query_type]
+    url = build_search_url(params)
+    search_complete = True
 
     print(f"Searching {ward} ward for {query_type} parking @ JMPSA")
     print("Fetching url...")
@@ -38,15 +47,19 @@ def fetch_html(params, request_budget=None):
     print("Checking for additional results")
     if has_load_more(html) == True:
         print("Fetching additional results")
-        additional_results = fetch_additional_results(
+        additional_result = fetch_additional_results(
             section,
             prefectural_id,
             query_id,
             request_budget=request_budget,
         )
-        html = html + "\n\n" + additional_results
+        html = html + "\n\n" + additional_result["html"]
+        search_complete = additional_result["search_complete"]
 
-    return html
+    return {
+        "html": html,
+        "search_complete": search_complete,
+    }
 
 def has_load_more(response):
     if "js-more-btn" in response:
@@ -63,6 +76,7 @@ def fetch_additional_results(
 ):
     offset = 1
     additional_results = []
+    search_complete = True
     params = {
         "id": prefectural_id,
         "types": query_id,
@@ -86,9 +100,11 @@ def fetch_additional_results(
                 break
         except RequestLimitReached:
             print("Request limit reached; additional result pages were skipped")
+            search_complete = False
             break
         except requests.exceptions.RequestException as error:
             print(error)
+            search_complete = False
             break
         else:
             additional_results.append(response.text)
@@ -97,7 +113,10 @@ def fetch_additional_results(
             params["offset"] = offset
             time.sleep(0.3)
 
-    return "\n\n".join(additional_results)
+    return {
+        "html": "\n\n".join(additional_results),
+        "search_complete": search_complete,
+    }
 
 # Standard data shape is as follows:
 # id = prefecture / 47 i.e. 1 - 47

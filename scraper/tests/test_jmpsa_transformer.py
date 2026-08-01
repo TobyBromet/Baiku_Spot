@@ -1,6 +1,39 @@
 from copy import deepcopy
 
-from jmpsa.jmpsa_transformer import normalised_example, transform_data
+from jmpsa.jmpsa_transformer import (
+    normalised_example,
+    transform_batch,
+    transform_data,
+)
+
+
+def test_transform_batch_wraps_records_in_self_contained_import_metadata():
+    batch = transform_batch(
+        [normalised_example],
+        run_id="2026-07-31_100000_tokyo_shibuya_temporary",
+        observed_at="2026-07-31T10:00:00+09:00",
+        scope={
+            "area_id": "area13",
+            "section": "渋谷区",
+            "parking_type": "temporary",
+        },
+        search_complete=True,
+    )
+
+    assert batch["import"] == {
+        "schema_version": 1,
+        "source_site": "JMPSA",
+        "run_id": "2026-07-31_100000_tokyo_shibuya_temporary",
+        "observed_at": "2026-07-31T10:00:00+09:00",
+        "scope": {
+            "area_id": "area13",
+            "section": "渋谷区",
+            "parking_type": "temporary",
+        },
+        "search_complete": True,
+    }
+    assert len(batch["records"]) == 1
+    assert batch["records"][0]["source"]["detail_id"] == "p-72467"
 
 
 def test_transform_data_maps_normalised_record_to_rails_import_shape():

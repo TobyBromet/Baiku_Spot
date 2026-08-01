@@ -9,6 +9,7 @@ class DatabaseConstraintsTest < ActiveSupport::TestCase
       { longitude: 181 },
       { capacity: -1 },
       { parking_type: "hourly" },
+      { listing_status: "missing" },
       { max_length_cm: 0 },
       { max_width_cm: 0 },
       { max_height_cm: 0 },

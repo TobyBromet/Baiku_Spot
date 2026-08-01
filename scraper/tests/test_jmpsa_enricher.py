@@ -78,7 +78,7 @@ def test_save_enriched_data_step_writes_output_and_updates_manifest(tmp_path):
         run_folder,
         {
             "ward": "suginami",
-            "query_type": "weekly",
+            "query_type": "temporary",
             "prefecture": "tokyo",
             "prefectural_id": 13,
             "section": "杉並区",
@@ -123,7 +123,7 @@ def test_transform_and_save_data_step_uses_only_complete_run_records(
         run_folder,
         {
             "ward": "suginami",
-            "query_type": "weekly",
+            "query_type": "temporary",
             "prefecture": "tokyo",
             "prefectural_id": 13,
             "section": "杉並区",
@@ -133,12 +133,17 @@ def test_transform_and_save_data_step_uses_only_complete_run_records(
     incomplete_record = {"detail_id": "p-456"}
     transform_calls = []
 
-    def fake_transform(records):
-        transform_calls.append(records)
-        return [{"source": {"detail_id": records[0]["detail_id"]}}]
+    def fake_transform(records, **metadata):
+        transform_calls.append((records, metadata))
+        return {
+            "import": metadata,
+            "records": [{
+                "source": {"detail_id": records[0]["detail_id"]},
+            }],
+        }
 
     monkeypatch.setattr(
-        "jmpsa.jmpsa_runner.transform_data",
+        "jmpsa.jmpsa_runner.transform_batch",
         fake_transform,
     )
 
@@ -150,18 +155,37 @@ def test_transform_and_save_data_step_uses_only_complete_run_records(
                 "incomplete": [incomplete_record],
             },
         },
+        search_complete=True,
     )
-
-    assert transform_calls == [[complete_record]]
-    assert result["data"] == [{"source": {"detail_id": "p-123"}}]
-
-    output_path = run_folder / "transformed" / "rails_import.json"
-    assert json.loads(output_path.read_text(encoding="utf-8")) == [
-        {"source": {"detail_id": "p-123"}}
-    ]
 
     manifest = json.loads(
         (run_folder / "manifest.json").read_text(encoding="utf-8")
     )
-    assert manifest["counts"]["records_transformed"] == 1
-    assert manifest["files"]["transformed_records"] == str(output_path)
+    assert transform_calls == [(
+        [complete_record],
+        {
+            "run_id": manifest["run_id"],
+            "observed_at": manifest["created_at"],
+            "scope": {
+                "area_id": "area13",
+                "section": "杉並区",
+                "parking_type": "temporary",
+            },
+            "search_complete": True,
+        },
+    )]
+    assert result["data"]["records"] == [
+        {"source": {"detail_id": "p-123"}}
+    ]
+
+    output_path = run_folder / "transformed" / "rails_import.json"
+    saved_batch = json.loads(output_path.read_text(encoding="utf-8"))
+    assert saved_batch == result["data"]
+
+    updated_manifest = json.loads(
+        (run_folder / "manifest.json").read_text(encoding="utf-8")
+    )
+    assert updated_manifest["counts"]["records_transformed"] == 1
+    assert updated_manifest["files"]["transformed_records"] == str(
+        output_path
+    )

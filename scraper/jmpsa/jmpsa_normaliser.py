@@ -844,7 +844,7 @@ example_dict = {
         "en": "Tokyo, Shibuya City, .... "
     },
 
-    "parking_type": "weekly",
+    "parking_type": "temporary",
 
     "closed_days": {
         "raw_text": "なし（詳細は備考のURLのリンク先をご確認ください）",

@@ -5,7 +5,7 @@ from .jmpsa_runner import run_pipeline
 
 example_params = {
   "ward": "suginami_test",
-  "query_type": "weekly",
+  "query_type": "temporary",
   "prefecture": "tokyo",
   "prefectural_id": 13,
   "section": "杉並区"

@@ -6,6 +6,12 @@ class ParkingSpot < ApplicationRecord
     unknown
   ].freeze
 
+  LISTING_STATUSES = %w[
+    active
+    unverified
+    removed
+  ].freeze
+
   has_many :parking_rates,
            inverse_of: :parking_spot,
            dependent: :destroy
@@ -43,6 +49,9 @@ class ParkingSpot < ApplicationRecord
 
   validates :parking_type,
             inclusion: { in: PARKING_TYPES }
+
+  validates :listing_status,
+            inclusion: { in: LISTING_STATUSES }
 
   validates :capacity,
             numericality: {

@@ -65,6 +65,9 @@ class CreateParkingSpots < ActiveRecord::Migration[8.1]
                          "parking_type IN ('temporary', 'monthly', 'mixed', 'unknown')",
                          name: "parking_spots_parking_type_allowed"
     add_check_constraint :parking_spots,
+                         "listing_status IN ('active', 'unverified', 'removed')",
+                         name: "parking_spots_listing_status_allowed"
+    add_check_constraint :parking_spots,
                          "max_length_cm IS NULL OR max_length_cm > 0",
                          name: "parking_spots_max_length_cm_positive"
     add_check_constraint :parking_spots,

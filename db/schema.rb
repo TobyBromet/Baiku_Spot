@@ -82,6 +82,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
     t.index ["source_site", "source_area_id", "source_detail_id"], name: "index_parking_spots_on_source_identity", unique: true
     t.check_constraint "capacity IS NULL OR capacity >= 0", name: "parking_spots_capacity_non_negative"
     t.check_constraint "latitude >= '-90'::integer::numeric AND latitude <= 90::numeric", name: "parking_spots_latitude_in_range"
+    t.check_constraint "listing_status::text = ANY (ARRAY['active'::character varying, 'unverified'::character varying, 'removed'::character varying]::text[])", name: "parking_spots_listing_status_allowed"
     t.check_constraint "longitude >= '-180'::integer::numeric AND longitude <= 180::numeric", name: "parking_spots_longitude_in_range"
     t.check_constraint "max_displacement_cc IS NULL OR max_displacement_cc > 0", name: "parking_spots_max_displacement_cc_positive"
     t.check_constraint "max_height_cm IS NULL OR max_height_cm > 0", name: "parking_spots_max_height_cm_positive"
