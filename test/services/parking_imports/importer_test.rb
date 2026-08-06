@@ -151,17 +151,19 @@ module ParkingImports
       end
     end
 
-    test "rolls back rate deletion when a replacement rate is invalid" do
+    test "rejects an invalid replacement before deleting existing rates" do
       batch = import_batch
       Importer.call(batch:)
       original_rates = ParkingRate.order(:id).pluck(:id, :price_yen)
       invalid_batch = batch.deep_dup
       invalid_batch["records"][0]["prices"][0]["price_yen"] = -1
 
-      assert_raises(ActiveRecord::RecordInvalid) do
+      error = assert_raises(ImportError) do
         Importer.call(batch: invalid_batch)
       end
 
+      assert_equal "Parking import validation failed", error.message
+      assert_includes error.issues.map(&:path), "prices[0].price_yen"
       assert_equal original_rates,
                    ParkingRate.order(:id).pluck(:id, :price_yen)
     end
@@ -211,10 +213,11 @@ module ParkingImports
       invalid_record["parking_spot"]["latitude"] = nil
       batch = import_batch(records: [ import_record, invalid_record ])
 
-      assert_raises(ActiveRecord::RecordInvalid) do
+      error = assert_raises(ImportError) do
         Importer.call(batch:)
       end
 
+      assert_includes error.issues.map(&:path), "parking_spot.latitude"
       assert_equal 0, ParkingSpot.count
       assert_equal 0, ParkingRate.count
     end
@@ -240,6 +243,35 @@ module ParkingImports
       Importer.call(batch:)
 
       assert_equal original_batch, batch
+    end
+
+    test "wraps unexpected failures and rolls back earlier writes" do
+      batch = import_batch(
+        records: [
+          import_record,
+          import_record(detail_id: "p-second", name: "Second")
+        ]
+      )
+      importer = Importer.new(batch:)
+      original_import = importer.method(:import_record!)
+      failure = RuntimeError.new("simulated persistence failure")
+      calls = 0
+      replacement = lambda do |record, counters|
+        calls += 1
+        original_import.call(record, counters)
+        raise failure if calls == 2
+      end
+
+      importer.define_singleton_method(:import_record!, &replacement)
+
+      error = assert_raises(ImportError) { importer.call }
+
+      assert_equal "Parking import failed unexpectedly", error.message
+      assert_same failure, error.original_cause
+      assert_same failure, error.cause
+      assert_empty error.issues
+      assert_equal 0, ParkingSpot.count
+      assert_equal 0, ParkingRate.count
     end
 
     private
@@ -313,7 +345,6 @@ module ParkingImports
             "price_yen" => 100,
             "duration_minutes" => 30,
             "day_type" => "all",
-            "period_label" => "obsolete",
             "start_time" => nil,
             "end_time" => nil
           },
@@ -338,11 +369,12 @@ module ParkingImports
     end
 
     def assert_result(result, expected)
-      defaults = ParkingImports::Importer::Result.members.index_with(0)
+      defaults = ParkingImports::Importer::COUNTERS.index_with(0)
       expected_result = defaults.merge(expected)
 
       assert_equal expected_result,
-                   result.to_h
+                   result.to_h.slice(*ParkingImports::Importer::COUNTERS)
+      assert_kind_of Array, result.warnings
     end
   end
 end

@@ -7,21 +7,31 @@ module ParkingImports
       :observed,
       :unchanged,
       :reactivated,
-      :rates_replaced
+      :rates_replaced,
+      :warnings
     )
 
-    COUNTERS = Result.members.freeze
+    COUNTERS = (Result.members - [ :warnings ]).freeze
 
     def self.call(batch:)
       new(batch:).call
     end
 
     def initialize(batch:)
-      @metadata = batch.fetch("import")
-      @records = batch.fetch("records")
+      @batch = batch
     end
 
     def call
+      validation = BatchValidator.call(batch:)
+      unless validation.valid?
+        raise ImportError.validation(
+          issues: validation.issues,
+          warnings: validation.warnings
+        )
+      end
+
+      @metadata = batch.fetch("import")
+      @records = batch.fetch("records")
       counters = COUNTERS.index_with(0)
 
       ParkingSpot.transaction do
@@ -30,12 +40,17 @@ module ParkingImports
         end
       end
 
-      Result.new(**counters)
+      Result.new(**counters, warnings: validation.warnings)
+    rescue ImportError
+      raise
+    rescue StandardError => error
+      import_error = ImportError.unexpected(cause: error)
+      raise import_error, cause: error
     end
 
     private
 
-    attr_reader :metadata, :records
+    attr_reader :batch, :metadata, :records
 
     def import_record!(record, counters)
       mapper = RecordMapper.new(record:)

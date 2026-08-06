@@ -267,8 +267,10 @@ module ParkingImports
     end
 
     def assert_result(result, expected)
-      defaults = Importer::Result.members.index_with(0)
-      assert_equal defaults.merge(expected), result.to_h
+      defaults = Importer::COUNTERS.index_with(0)
+      assert_equal defaults.merge(expected),
+                   result.to_h.slice(*Importer::COUNTERS)
+      assert_kind_of Array, result.warnings
     end
   end
 end

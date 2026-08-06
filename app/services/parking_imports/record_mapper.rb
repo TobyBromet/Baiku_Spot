@@ -58,15 +58,15 @@ module ParkingImports
         max_displacement_cc: vehicle_restrictions["max_displacement_cc"],
         covered: vehicle_restrictions["covered"],
         vehicle_restrictions_ai: vehicle_restrictions.fetch("ai"),
-        notes_en: notes.fetch("en"),
-        notes_jp: notes.fetch("jp"),
+        notes_en: notes["en"] || [],
+        notes_jp: notes["jp"] || [],
         notes_ai: notes.fetch("ai"),
-        source_evidence: record.fetch("source_evidence")
+        source_evidence: record["source_evidence"] || {}
       }
     end
 
     def parking_rate_attributes
-      record.fetch("prices").map do |rate|
+      (record["prices"] || []).map do |rate|
         rate.slice(*RATE_FIELDS)
       end
     end
