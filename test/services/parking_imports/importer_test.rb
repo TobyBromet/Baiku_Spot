@@ -16,26 +16,46 @@ module ParkingImports
                     created: 1
     end
 
-    test "imports distinct composite source identities separately" do
-      second_record = import_record(
+    test "treats every composite source identity component as immutable" do
+      different_site = import_record(name: "Different Site")
+      different_site["source"]["site"] = "Other Source"
+      different_area = import_record(
         area_id: "area14",
-        name: "Second Parking"
+        name: "Different Area"
       )
-      batch = import_batch(records: [ import_record, second_record ])
+      different_detail = import_record(
+        detail_id: "p-456",
+        name: "Different Detail"
+      )
+      batch = import_batch(
+        records: [
+          import_record,
+          different_site,
+          different_area,
+          different_detail
+        ]
+      )
 
       result = Importer.call(batch:)
 
-      assert_equal 2, ParkingSpot.count
+      assert_equal 4, ParkingSpot.count
       assert_equal [
-        [ "area13", "p-123" ],
-        [ "area14", "p-123" ]
-      ], ParkingSpot.order(:source_area_id).pluck(
+        [ "JMPSA", "area13", "p-123" ],
+        [ "JMPSA", "area13", "p-456" ],
+        [ "JMPSA", "area14", "p-123" ],
+        [ "Other Source", "area13", "p-123" ]
+      ], ParkingSpot.order(
+        :source_site,
+        :source_area_id,
+        :source_detail_id
+      ).pluck(
+        :source_site,
         :source_area_id,
         :source_detail_id
       )
       assert_result result,
-                    processed: 2,
-                    created: 2
+                    processed: 4,
+                    created: 4
     end
 
     test "re-imports an identical batch without writes or duplicate rates" do
