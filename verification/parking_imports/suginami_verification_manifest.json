@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "source_run_id": "2026-07-30_184916_tokyo_suginami_weekly",
+  "batch_run_id": "2026-07-30_184916_tokyo_suginami_weekly_verification_sample",
+  "source_observed_at": "2026-07-30T18:49:16+09:00",
+  "selection_strategy": "First unused match per characteristic in detail_id order; then unused records in detail_id order.",
+  "sample_size": 10,
+  "selections": [
+    {
+      "detail_id": "p-1165",
+      "name": "JRTK高円寺西駐輪場",
+      "selection_reason": "normal_temporary_listing_with_multiple_base_rates",
+      "covered_characteristics": [
+        "normal_temporary_listing_with_multiple_base_rates",
+        "nullable_unknown_booleans"
+      ]
+    },
+    {
+      "detail_id": "p-109433",
+      "name": "【予約制：いつでも二リーン】B　CITY　APARTMENT　SUGINAMI　TAKAIDO",
+      "selection_reason": "no_normalised_rates",
+      "covered_characteristics": [
+        "no_normalised_rates",
+        "ai_notes",
+        "ai_vehicle_restrictions",
+        "nullable_unknown_booleans"
+      ]
+    },
+    {
+      "detail_id": "p-100366",
+      "name": "【予約制：akippa】サンライズ善福寺\"akippa駐車場",
+      "selection_reason": "ai_notes",
+      "covered_characteristics": [
+        "ai_notes",
+        "ai_vehicle_restrictions",
+        "reservation_required",
+        "maximum_or_long_term_rate",
+        "nullable_unknown_booleans"
+      ]
+    },
+    {
+      "detail_id": "p-102579",
+      "name": "【予約制：特P】高円寺北3-32-9駐車場",
+      "selection_reason": "ai_vehicle_restrictions",
+      "covered_characteristics": [
+        "ai_notes",
+        "ai_vehicle_restrictions",
+        "dimensions_or_displacement",
+        "reservation_required",
+        "overnight_or_bounded_window",
+        "nullable_unknown_booleans"
+      ]
+    },
+    {
+      "detail_id": "p-103730",
+      "name": "【予約制：特P】SPACE8駐車場",
+      "selection_reason": "dimensions_or_displacement",
+      "covered_characteristics": [
+        "ai_notes",
+        "ai_vehicle_restrictions",
+        "dimensions_or_displacement",
+        "reservation_required",
+        "overnight_or_bounded_window",
+        "nullable_unknown_booleans"
+      ]
+    },
+    {
+      "detail_id": "p-104292",
+      "name": "【予約制：特P】荻窪3-12-21駐車場",
+      "selection_reason": "reservation_required",
+      "covered_characteristics": [
+        "ai_notes",
+        "ai_vehicle_restrictions",
+        "dimensions_or_displacement",
+        "reservation_required",
+        "overnight_or_bounded_window",
+        "nullable_unknown_booleans"
+      ]
+    },
+    {
+      "detail_id": "p-105711",
+      "name": "【予約制：特P】新井農園駐車場",
+      "selection_reason": "overnight_or_bounded_window",
+      "covered_characteristics": [
+        "ai_notes",
+        "ai_vehicle_restrictions",
+        "dimensions_or_displacement",
+        "reservation_required",
+        "overnight_or_bounded_window",
+        "nullable_unknown_booleans"
+      ]
+    },
+    {
+      "detail_id": "p-107434",
+      "name": "【予約制：akippa】浜田駐車場【1】（木・日祝専用）",
+      "selection_reason": "maximum_or_long_term_rate",
+      "covered_characteristics": [
+        "ai_notes",
+        "ai_vehicle_restrictions",
+        "reservation_required",
+        "maximum_or_long_term_rate",
+        "nullable_unknown_booleans"
+      ]
+    },
+    {
+      "detail_id": "p-107374",
+      "name": "【予約制：特P】上高井戸1-29-12駐車場",
+      "selection_reason": "nullable_unknown_booleans",
+      "covered_characteristics": [
+        "ai_notes",
+        "ai_vehicle_restrictions",
+        "dimensions_or_displacement",
+        "reservation_required",
+        "overnight_or_bounded_window",
+        "nullable_unknown_booleans"
+      ]
+    },
+    {
+      "detail_id": "p-108324",
+      "name": "【予約制：特P】《軽・コンパクト》高円寺南2-40-23-13駐車場",
+      "selection_reason": "deterministic_sorted_fallback",
+      "covered_characteristics": [
+        "ai_notes",
+        "ai_vehicle_restrictions",
+        "dimensions_or_displacement",
+        "reservation_required",
+        "overnight_or_bounded_window",
+        "nullable_unknown_booleans"
+      ]
+    }
+  ],
+  "source_data_gaps": [
+    {
+      "characteristic": "ai_closure_info",
+      "resolution": "deterministic_sorted_fallback"
+    }
+  ]
+}

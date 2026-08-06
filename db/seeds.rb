@@ -8,17 +8,5 @@
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
 
-
-require "json"
-
-file_path = Rails.root.join("db", "seeds", "parking_spots.json")
-parking_spots = JSON.parse(File.read(file_path))
-
-puts "Seed started"
-
-parking_spots.each do |spot_data|
-  ParkingSpot.create!(spot_data)
-  puts "Seeded #{ParkingSpot.count} parking spots"
-end
-
-puts "Seed finished"
+# There is currently no required reference data. Parking listings enter the
+# application through the scraper import pipeline rather than Rails seeds.

@@ -1,0 +1,893 @@
+{
+  "import": {
+    "schema_version": 1,
+    "source_site": "JMPSA",
+    "run_id": "2026-07-30_184916_tokyo_suginami_weekly_verification_sample",
+    "observed_at": "2026-07-30T18:49:16+09:00",
+    "scope": {
+      "area_id": "area13",
+      "section": "杉並区",
+      "parking_type": "temporary"
+    },
+    "search_complete": false
+  },
+  "records": [
+    {
+      "source": {
+        "site": "JMPSA",
+        "area_id": "area13",
+        "detail_id": "p-1165",
+        "listing_url": "https://www.jmpsa.or.jp/society/parking/area13/p-1165.html",
+        "provider_url": null,
+        "source_last_updated_on": "2012-10-17",
+        "fetched_at": "2026-07-30T17:22:15+09:00",
+        "parsed_at": "2026-07-30T17:22:27+09:00",
+        "normalised_at": "2026-07-30T17:37:21+09:00"
+      },
+      "parking_spot": {
+        "name": "JRTK高円寺西駐輪場",
+        "address": "東京都杉並区高円寺南3-65",
+        "latitude": 35.7051664297123,
+        "longitude": 139.646463096142,
+        "parking_type": "temporary",
+        "capacity": 93,
+        "phone_number": null,
+        "opening_hours": "unknown",
+        "reservation_required": null,
+        "operator_name": null
+      },
+      "availability": {
+        "ai": false,
+        "has_regular_closures": false,
+        "details_en": null,
+        "details_jp": null
+      },
+      "vehicle_restrictions": {
+        "ai": false,
+        "supports_over_125cc": true,
+        "max_length_cm": null,
+        "max_width_cm": null,
+        "max_height_cm": null,
+        "max_displacement_cc": null,
+        "supports_large_motorcycles": null,
+        "covered": null
+      },
+      "prices": [
+        {
+          "rate_type": "base",
+          "price_yen": 300,
+          "duration_minutes": 840,
+          "day_type": "all",
+          "start_time": null,
+          "end_time": null
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 200,
+          "duration_minutes": 840,
+          "day_type": "all",
+          "start_time": null,
+          "end_time": null
+        }
+      ],
+      "notes": {
+        "ai": false,
+        "en": [],
+        "jp": []
+      },
+      "source_evidence": {
+        "closed_days": "年中無休",
+        "opening_hours": "24H",
+        "prices": "中型・大型：300円/14時間※最初の2時間無料、小型：200円/14時間※最初の2時間無料",
+        "vehicle_restrictions": "",
+        "notes": "",
+        "operator": ""
+      }
+    },
+    {
+      "source": {
+        "site": "JMPSA",
+        "area_id": "area13",
+        "detail_id": "p-109433",
+        "listing_url": "https://www.jmpsa.or.jp/society/parking/area13/p-109433.html",
+        "provider_url": "https://share-bike-parking.jp/parking/detail/89025/",
+        "source_last_updated_on": "2023-07-07",
+        "fetched_at": "2026-07-30T17:22:23+09:00",
+        "parsed_at": "2026-07-30T17:22:30+09:00",
+        "normalised_at": "2026-07-30T18:39:02+09:00"
+      },
+      "parking_spot": {
+        "name": "【予約制：いつでも二リーン】B　CITY　APARTMENT　SUGINAMI　TAKAIDO",
+        "address": "東京都杉並区上高井戸1-29-4",
+        "latitude": 35.6731442,
+        "longitude": 139.6109856,
+        "parking_type": "temporary",
+        "capacity": 1,
+        "phone_number": "0362733007",
+        "opening_hours": "24H",
+        "reservation_required": null,
+        "operator_name": "株式会社パーキングマーケット"
+      },
+      "availability": {
+        "ai": false,
+        "has_regular_closures": false,
+        "details_en": null,
+        "details_jp": null
+      },
+      "vehicle_restrictions": {
+        "ai": true,
+        "supports_over_125cc": true,
+        "max_length_cm": null,
+        "max_width_cm": null,
+        "max_height_cm": null,
+        "max_displacement_cc": null,
+        "supports_large_motorcycles": null,
+        "covered": null
+      },
+      "prices": [],
+      "notes": {
+        "ai": true,
+        "en": [
+          "See details at https://share-bike-parking.jp/parking/detail/89025/"
+        ],
+        "jp": [
+          "詳細はこちらから★https://share-bike-parking.jp/parking/detail/89025/"
+        ]
+      },
+      "source_evidence": {
+        "closed_days": "年中無休",
+        "opening_hours": "24時間",
+        "prices": "330円/1日",
+        "vehicle_restrictions": "",
+        "notes": "★詳細はこちらから★https://share-bike-parking.jp/parking/detail/89025/",
+        "operator": "株式会社パーキングマーケット"
+      }
+    },
+    {
+      "source": {
+        "site": "JMPSA",
+        "area_id": "area13",
+        "detail_id": "p-100366",
+        "listing_url": "https://www.jmpsa.or.jp/society/parking/area13/p-100366.html",
+        "provider_url": "https://www.akippa.com/parking/aef59eff5756bc1bbf56e1236eb86704?utm_source=jmpsa&utm_medium=referral&utm_campaign=jmpsa",
+        "source_last_updated_on": "2026-06-23",
+        "fetched_at": "2026-07-30T17:22:25+09:00",
+        "parsed_at": "2026-07-30T17:22:31+09:00",
+        "normalised_at": "2026-07-30T18:45:04+09:00"
+      },
+      "parking_spot": {
+        "name": "【予約制：akippa】サンライズ善福寺\"akippa駐車場",
+        "address": "東京都杉並区善福寺2丁目25-7",
+        "latitude": 35.712329024996606,
+        "longitude": 139.5881373954175,
+        "parking_type": "temporary",
+        "capacity": 1,
+        "phone_number": null,
+        "opening_hours": "07:00～19:00",
+        "reservation_required": true,
+        "operator_name": "akippa株式会社"
+      },
+      "availability": {
+        "ai": false,
+        "has_regular_closures": false,
+        "details_en": null,
+        "details_jp": null
+      },
+      "vehicle_restrictions": {
+        "ai": true,
+        "supports_over_125cc": true,
+        "max_length_cm": null,
+        "max_width_cm": null,
+        "max_height_cm": null,
+        "max_displacement_cc": null,
+        "supports_large_motorcycles": null,
+        "covered": null
+      },
+      "prices": [
+        {
+          "rate_type": "base",
+          "price_yen": 50,
+          "duration_minutes": 15,
+          "day_type": "all",
+          "start_time": null,
+          "end_time": null
+        },
+        {
+          "rate_type": "maximum",
+          "price_yen": 500,
+          "period_type": "calendar_day",
+          "duration_minutes": null,
+          "day_type": "all",
+          "start_time": null,
+          "end_time": null
+        }
+      ],
+      "notes": {
+        "ai": true,
+        "en": [
+          "Reservations are required via the 'akippa' parking service website."
+        ],
+        "jp": [
+          "ご利用の際は駐車場予約サービス「akippa」のサイトよりご予約ください。"
+        ]
+      },
+      "source_evidence": {
+        "closed_days": "なし（詳細は備考のURLのリンク先をご確認ください）",
+        "opening_hours": "07:00～19:00",
+        "prices": "15分50円 当日最大500円",
+        "vehicle_restrictions": "排気量による制限はありません。詳細はリンク先をご確認ください。",
+        "notes": "▼ご利用の際は駐車場予約サービス「akippa」のサイトよりご予約ください。https://www.akippa.com/parking/aef59eff5756bc1bbf56e1236eb86704?utm_source=jmpsa&utm_medium=referral&utm_campaign=jmpsa",
+        "operator": "akippa株式会社"
+      }
+    },
+    {
+      "source": {
+        "site": "JMPSA",
+        "area_id": "area13",
+        "detail_id": "p-102579",
+        "listing_url": "https://www.jmpsa.or.jp/society/parking/area13/p-102579.html",
+        "provider_url": "https://toku-p.earth-car.com/parking-detail/310022425",
+        "source_last_updated_on": "2025-08-25",
+        "fetched_at": "2026-07-30T17:22:17+09:00",
+        "parsed_at": "2026-07-30T17:22:28+09:00",
+        "normalised_at": "2026-07-30T17:42:38+09:00"
+      },
+      "parking_spot": {
+        "name": "【予約制：特P】高円寺北3-32-9駐車場",
+        "address": "東京都杉並区高円寺北3-32-9",
+        "latitude": 35.708484,
+        "longitude": 139.648162,
+        "parking_type": "temporary",
+        "capacity": 1,
+        "phone_number": "0570027109",
+        "opening_hours": "0:00〜13:00\n13:00〜24:00",
+        "reservation_required": true,
+        "operator_name": "株式会社アース・カー"
+      },
+      "availability": {
+        "ai": false,
+        "has_regular_closures": false,
+        "details_en": null,
+        "details_jp": null
+      },
+      "vehicle_restrictions": {
+        "ai": true,
+        "supports_over_125cc": true,
+        "max_length_cm": 500,
+        "max_width_cm": 270,
+        "max_height_cm": null,
+        "max_displacement_cc": null,
+        "supports_large_motorcycles": null,
+        "covered": null
+      },
+      "prices": [
+        {
+          "rate_type": "base",
+          "price_yen": 780,
+          "duration_minutes": 780,
+          "day_type": "weekday",
+          "start_time": "00:00",
+          "end_time": "13:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 780,
+          "duration_minutes": 660,
+          "day_type": "weekday",
+          "start_time": "13:00",
+          "end_time": "24:00"
+        }
+      ],
+      "notes": {
+        "ai": true,
+        "en": [
+          "Reservations must be made via the 'Toku P' parking service website."
+        ],
+        "jp": [
+          "駐車場予約サービス「特P」のサイトよりご予約ください。"
+        ]
+      },
+      "source_evidence": {
+        "closed_days": "なし\n※詳細は備考のURLのリンク先をご確認ください。",
+        "opening_hours": "0:00〜13:00\n13:00〜24:00",
+        "prices": "0:00〜13:00：平日780円/13h13:00〜24:00：平日780円/11h",
+        "vehicle_restrictions": "車室サイズ長さ: 500cm　幅: 270cm※詳細は備考のURLのリンク先をご確認ください。",
+        "notes": "駐車場予約サービス「特P」のサイトよりご予約ください。https://toku-p.earth-car.com/parking-detail/310022425",
+        "operator": "株式会社アース・カー"
+      }
+    },
+    {
+      "source": {
+        "site": "JMPSA",
+        "area_id": "area13",
+        "detail_id": "p-103730",
+        "listing_url": "https://www.jmpsa.or.jp/society/parking/area13/p-103730.html",
+        "provider_url": "https://toku-p.earth-car.com/parking-detail/310022798",
+        "source_last_updated_on": "2026-02-20",
+        "fetched_at": "2026-07-30T17:22:16+09:00",
+        "parsed_at": "2026-07-30T17:22:28+09:00",
+        "normalised_at": "2026-07-30T17:39:19+09:00"
+      },
+      "parking_spot": {
+        "name": "【予約制：特P】SPACE8駐車場",
+        "address": "東京都杉並区宮前3-2-18",
+        "latitude": 35.694084,
+        "longitude": 139.609527,
+        "parking_type": "temporary",
+        "capacity": 3,
+        "phone_number": "0570027109",
+        "opening_hours": "0:00〜12:00\n12:00〜24:00",
+        "reservation_required": true,
+        "operator_name": "株式会社アース・カー"
+      },
+      "availability": {
+        "ai": false,
+        "has_regular_closures": false,
+        "details_en": null,
+        "details_jp": null
+      },
+      "vehicle_restrictions": {
+        "ai": true,
+        "supports_over_125cc": true,
+        "max_length_cm": 550,
+        "max_width_cm": 250,
+        "max_height_cm": null,
+        "max_displacement_cc": null,
+        "supports_large_motorcycles": null,
+        "covered": null
+      },
+      "prices": [
+        {
+          "rate_type": "base",
+          "price_yen": 490,
+          "duration_minutes": 720,
+          "day_type": "weekday",
+          "start_time": "00:00",
+          "end_time": "12:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 490,
+          "duration_minutes": 720,
+          "day_type": "weekday",
+          "start_time": "00:00",
+          "end_time": "12:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 490,
+          "duration_minutes": 720,
+          "day_type": "weekday",
+          "start_time": "00:00",
+          "end_time": "12:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 490,
+          "duration_minutes": 720,
+          "day_type": "holiday",
+          "start_time": "00:00",
+          "end_time": "12:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 490,
+          "duration_minutes": 720,
+          "day_type": "weekday",
+          "start_time": "12:00",
+          "end_time": "24:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 490,
+          "duration_minutes": 720,
+          "day_type": "weekday",
+          "start_time": "12:00",
+          "end_time": "24:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 490,
+          "duration_minutes": 720,
+          "day_type": "weekday",
+          "start_time": "12:00",
+          "end_time": "24:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 490,
+          "duration_minutes": 720,
+          "day_type": "holiday",
+          "start_time": "12:00",
+          "end_time": "24:00"
+        }
+      ],
+      "notes": {
+        "ai": true,
+        "en": [
+          "Reservations must be made via the 'Toku P' parking service website."
+        ],
+        "jp": [
+          "駐車場予約サービス「特P」のサイトよりご予約ください。"
+        ]
+      },
+      "source_evidence": {
+        "closed_days": "なし\n※詳細は備考のURLのリンク先をご確認ください。",
+        "opening_hours": "0:00〜12:00\n12:00〜24:00",
+        "prices": "0:00〜12:00：平日490円/12h　土曜490円/12h　日曜490円/12h　祝日490円/12h12:00〜24:00：平日490円/12h　土曜490円/12h　日曜490円/12h　祝日490円/12h",
+        "vehicle_restrictions": "車室サイズ長さ: 550cm　幅: 250cm※詳細は備考のURLのリンク先をご確認ください。",
+        "notes": "駐車場予約サービス「特P」のサイトよりご予約ください。https://toku-p.earth-car.com/parking-detail/310022798",
+        "operator": "株式会社アース・カー"
+      }
+    },
+    {
+      "source": {
+        "site": "JMPSA",
+        "area_id": "area13",
+        "detail_id": "p-104292",
+        "listing_url": "https://www.jmpsa.or.jp/society/parking/area13/p-104292.html",
+        "provider_url": "https://toku-p.earth-car.com/parking-detail/310023043",
+        "source_last_updated_on": "2025-01-08",
+        "fetched_at": "2026-07-30T17:22:10+09:00",
+        "parsed_at": "2026-07-30T17:22:26+09:00",
+        "normalised_at": "2026-07-30T17:24:32+09:00"
+      },
+      "parking_spot": {
+        "name": "【予約制：特P】荻窪3-12-21駐車場",
+        "address": "東京都杉並区荻窪3-12-21",
+        "latitude": 35.696235,
+        "longitude": 139.624557,
+        "parking_type": "temporary",
+        "capacity": 1,
+        "phone_number": "0570027109",
+        "opening_hours": "24H",
+        "reservation_required": true,
+        "operator_name": "株式会社アース・カー"
+      },
+      "availability": {
+        "ai": false,
+        "has_regular_closures": false,
+        "details_en": null,
+        "details_jp": null
+      },
+      "vehicle_restrictions": {
+        "ai": true,
+        "supports_over_125cc": true,
+        "max_length_cm": 500,
+        "max_width_cm": 273,
+        "max_height_cm": null,
+        "max_displacement_cc": null,
+        "supports_large_motorcycles": null,
+        "covered": null
+      },
+      "prices": [
+        {
+          "rate_type": "base",
+          "price_yen": 800,
+          "duration_minutes": 1440,
+          "day_type": "weekday",
+          "start_time": "00:00",
+          "end_time": "24:00"
+        }
+      ],
+      "notes": {
+        "ai": true,
+        "en": [
+          "Reservations must be made via the 'Toku P' parking service website."
+        ],
+        "jp": [
+          "駐車場予約サービス「特P」のサイトよりご予約ください。"
+        ]
+      },
+      "source_evidence": {
+        "closed_days": "なし\n※詳細は備考のURLのリンク先をご確認ください。",
+        "opening_hours": "0:00〜24:00",
+        "prices": "0:00〜24:00：平日800円/24h",
+        "vehicle_restrictions": "車室サイズ長さ: 500cm　幅: 273cm※詳細は備考のURLのリンク先をご確認ください。",
+        "notes": "駐車場予約サービス「特P」のサイトよりご予約ください。https://toku-p.earth-car.com/parking-detail/310023043",
+        "operator": "株式会社アース・カー"
+      }
+    },
+    {
+      "source": {
+        "site": "JMPSA",
+        "area_id": "area13",
+        "detail_id": "p-105711",
+        "listing_url": "https://www.jmpsa.or.jp/society/parking/area13/p-105711.html",
+        "provider_url": "https://toku-p.earth-car.com/parking-detail/310023894",
+        "source_last_updated_on": "2025-01-21",
+        "fetched_at": "2026-07-30T17:22:15+09:00",
+        "parsed_at": "2026-07-30T17:22:27+09:00",
+        "normalised_at": "2026-07-30T17:37:54+09:00"
+      },
+      "parking_spot": {
+        "name": "【予約制：特P】新井農園駐車場",
+        "address": "東京都杉並区阿佐谷北４－１２－２０",
+        "latitude": 35.712074,
+        "longitude": 139.637634,
+        "parking_type": "temporary",
+        "capacity": 1,
+        "phone_number": "0570027109",
+        "opening_hours": "0:00〜7:00\n7:00〜13:00\n13:00〜19:00\n19:00〜24:00",
+        "reservation_required": true,
+        "operator_name": "株式会社アース・カー"
+      },
+      "availability": {
+        "ai": false,
+        "has_regular_closures": false,
+        "details_en": null,
+        "details_jp": null
+      },
+      "vehicle_restrictions": {
+        "ai": true,
+        "supports_over_125cc": true,
+        "max_length_cm": 480,
+        "max_width_cm": 300,
+        "max_height_cm": null,
+        "max_displacement_cc": null,
+        "supports_large_motorcycles": null,
+        "covered": null
+      },
+      "prices": [
+        {
+          "rate_type": "base",
+          "price_yen": 100,
+          "duration_minutes": 420,
+          "day_type": "weekday",
+          "start_time": "00:00",
+          "end_time": "07:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 400,
+          "duration_minutes": 360,
+          "day_type": "weekday",
+          "start_time": "07:00",
+          "end_time": "13:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 400,
+          "duration_minutes": 360,
+          "day_type": "weekday",
+          "start_time": "13:00",
+          "end_time": "19:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 100,
+          "duration_minutes": 300,
+          "day_type": "weekday",
+          "start_time": "19:00",
+          "end_time": "24:00"
+        }
+      ],
+      "notes": {
+        "ai": true,
+        "en": [
+          "Reservations must be made via the 'Toku P' parking service website."
+        ],
+        "jp": [
+          "駐車場予約サービス「特P」のサイトよりご予約ください。"
+        ]
+      },
+      "source_evidence": {
+        "closed_days": "なし\n※詳細は備考のURLのリンク先をご確認ください。",
+        "opening_hours": "0:00〜7:00\n7:00〜13:00\n13:00〜19:00\n19:00〜24:00",
+        "prices": "0:00〜7:00：平日100円/7h7:00〜13:00：平日400円/6h13:00〜19:00：平日400円/6h19:00〜24:00：平日100円/5h",
+        "vehicle_restrictions": "車室サイズ長さ: 480cm　幅: 300cm※詳細は備考のURLのリンク先をご確認ください。",
+        "notes": "駐車場予約サービス「特P」のサイトよりご予約ください。https://toku-p.earth-car.com/parking-detail/310023894",
+        "operator": "株式会社アース・カー"
+      }
+    },
+    {
+      "source": {
+        "site": "JMPSA",
+        "area_id": "area13",
+        "detail_id": "p-107434",
+        "listing_url": "https://www.jmpsa.or.jp/society/parking/area13/p-107434.html",
+        "provider_url": "https://www.akippa.com/parking/9eeb78f08bd29c0fd553642091fc99fb?utm_source=jmpsa&utm_medium=referral&utm_campaign=jmpsa",
+        "source_last_updated_on": "2026-07-23",
+        "fetched_at": "2026-07-30T17:22:11+09:00",
+        "parsed_at": "2026-07-30T17:22:26+09:00",
+        "normalised_at": "2026-07-30T17:25:42+09:00"
+      },
+      "parking_spot": {
+        "name": "【予約制：akippa】浜田駐車場【1】（木・日祝専用）",
+        "address": "東京都杉並区成田東4丁目32-11",
+        "latitude": 35.69661740835304,
+        "longitude": 139.6390027664403,
+        "parking_type": "temporary",
+        "capacity": 1,
+        "phone_number": null,
+        "opening_hours": "24H",
+        "reservation_required": true,
+        "operator_name": "akippa株式会社"
+      },
+      "availability": {
+        "ai": false,
+        "has_regular_closures": false,
+        "details_en": null,
+        "details_jp": null
+      },
+      "vehicle_restrictions": {
+        "ai": true,
+        "supports_over_125cc": true,
+        "max_length_cm": null,
+        "max_width_cm": null,
+        "max_height_cm": null,
+        "max_displacement_cc": null,
+        "supports_large_motorcycles": null,
+        "covered": null
+      },
+      "prices": [
+        {
+          "rate_type": "base",
+          "price_yen": 90,
+          "duration_minutes": 15,
+          "day_type": "all",
+          "start_time": null,
+          "end_time": null
+        },
+        {
+          "rate_type": "maximum",
+          "price_yen": 900,
+          "period_type": "calendar_day",
+          "duration_minutes": null,
+          "day_type": "all",
+          "start_time": null,
+          "end_time": null
+        }
+      ],
+      "notes": {
+        "ai": true,
+        "en": [
+          "Reservations are required via the 'akippa' parking service website."
+        ],
+        "jp": [
+          "ご利用の際は駐車場予約サービス「akippa」のサイトよりご予約ください。"
+        ]
+      },
+      "source_evidence": {
+        "closed_days": "なし（詳細は備考のURLのリンク先をご確認ください）",
+        "opening_hours": "00:00～23:59",
+        "prices": "15分90円 当日最大900円",
+        "vehicle_restrictions": "排気量による制限はありません。詳細はリンク先をご確認ください。",
+        "notes": "▼ご利用の際は駐車場予約サービス「akippa」のサイトよりご予約ください。https://www.akippa.com/parking/9eeb78f08bd29c0fd553642091fc99fb?utm_source=jmpsa&utm_medium=referral&utm_campaign=jmpsa",
+        "operator": "akippa株式会社"
+      }
+    },
+    {
+      "source": {
+        "site": "JMPSA",
+        "area_id": "area13",
+        "detail_id": "p-107374",
+        "listing_url": "https://www.jmpsa.or.jp/society/parking/area13/p-107374.html",
+        "provider_url": "https://toku-p.earth-car.com/parking-detail/310024668",
+        "source_last_updated_on": "2024-09-26",
+        "fetched_at": "2026-07-30T17:22:23+09:00",
+        "parsed_at": "2026-07-30T17:22:30+09:00",
+        "normalised_at": "2026-07-30T18:38:34+09:00"
+      },
+      "parking_spot": {
+        "name": "【予約制：特P】上高井戸1-29-12駐車場",
+        "address": "東京都杉並区上高井戸1-29-12",
+        "latitude": 35.673416,
+        "longitude": 139.610763,
+        "parking_type": "temporary",
+        "capacity": 1,
+        "phone_number": "0570027109",
+        "opening_hours": "10:00〜13:00\n13:00〜16:00",
+        "reservation_required": true,
+        "operator_name": "株式会社アース・カー"
+      },
+      "availability": {
+        "ai": false,
+        "has_regular_closures": null,
+        "details_en": null,
+        "details_jp": null
+      },
+      "vehicle_restrictions": {
+        "ai": true,
+        "supports_over_125cc": true,
+        "max_length_cm": 500,
+        "max_width_cm": 240,
+        "max_height_cm": null,
+        "max_displacement_cc": null,
+        "supports_large_motorcycles": null,
+        "covered": null
+      },
+      "prices": [
+        {
+          "rate_type": "base",
+          "price_yen": 400,
+          "duration_minutes": 180,
+          "day_type": "weekday",
+          "start_time": "10:00",
+          "end_time": "13:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 400,
+          "duration_minutes": 180,
+          "day_type": "weekday",
+          "start_time": "13:00",
+          "end_time": "16:00"
+        }
+      ],
+      "notes": {
+        "ai": true,
+        "en": [
+          "Reservations must be made via the 'Toku P' parking service website."
+        ],
+        "jp": [
+          "駐車場予約サービス「特P」のサイトよりご予約ください。"
+        ]
+      },
+      "source_evidence": {
+        "closed_days": "詳細は備考のURLのリンク先をご確認ください。",
+        "opening_hours": "10:00〜13:00\n13:00〜16:00",
+        "prices": "10:00〜13:00：平日400円/3h13:00〜16:00：平日400円/3h",
+        "vehicle_restrictions": "車室サイズ長さ: 500cm　幅: 240cm※詳細は備考のURLのリンク先をご確認ください。",
+        "notes": "駐車場予約サービス「特P」のサイトよりご予約ください。https://toku-p.earth-car.com/parking-detail/310024668",
+        "operator": "株式会社アース・カー"
+      }
+    },
+    {
+      "source": {
+        "site": "JMPSA",
+        "area_id": "area13",
+        "detail_id": "p-108324",
+        "listing_url": "https://www.jmpsa.or.jp/society/parking/area13/p-108324.html",
+        "provider_url": "https://toku-p.earth-car.com/parking-detail/310025267",
+        "source_last_updated_on": "2024-10-10",
+        "fetched_at": "2026-07-30T17:22:16+09:00",
+        "parsed_at": "2026-07-30T17:22:28+09:00",
+        "normalised_at": "2026-07-30T17:39:31+09:00"
+      },
+      "parking_spot": {
+        "name": "【予約制：特P】《軽・コンパクト》高円寺南2-40-23-13駐車場",
+        "address": "東京都杉並区高円寺南2-40-23-13",
+        "latitude": 35.700874,
+        "longitude": 139.650604,
+        "parking_type": "temporary",
+        "capacity": 1,
+        "phone_number": "0570027109",
+        "opening_hours": "7:00〜13:00\n13:00〜17:30\n17:30〜22:00",
+        "reservation_required": true,
+        "operator_name": "株式会社アース・カー"
+      },
+      "availability": {
+        "ai": false,
+        "has_regular_closures": false,
+        "details_en": null,
+        "details_jp": null
+      },
+      "vehicle_restrictions": {
+        "ai": true,
+        "supports_over_125cc": true,
+        "max_length_cm": 400,
+        "max_width_cm": 210,
+        "max_height_cm": 220,
+        "max_displacement_cc": null,
+        "supports_large_motorcycles": null,
+        "covered": null
+      },
+      "prices": [
+        {
+          "rate_type": "base",
+          "price_yen": 900,
+          "duration_minutes": 360,
+          "day_type": "weekday",
+          "start_time": "07:00",
+          "end_time": "13:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 1100,
+          "duration_minutes": 360,
+          "day_type": "weekday",
+          "start_time": "07:00",
+          "end_time": "13:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 1100,
+          "duration_minutes": 360,
+          "day_type": "weekday",
+          "start_time": "07:00",
+          "end_time": "13:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 1100,
+          "duration_minutes": 360,
+          "day_type": "holiday",
+          "start_time": "07:00",
+          "end_time": "13:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 1000,
+          "duration_minutes": 240,
+          "day_type": "weekday",
+          "start_time": "13:00",
+          "end_time": "17:30"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 1200,
+          "duration_minutes": 240,
+          "day_type": "weekday",
+          "start_time": "13:00",
+          "end_time": "17:30"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 1200,
+          "duration_minutes": 240,
+          "day_type": "weekday",
+          "start_time": "13:00",
+          "end_time": "17:30"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 1200,
+          "duration_minutes": 240,
+          "day_type": "holiday",
+          "start_time": "13:00",
+          "end_time": "17:30"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 900,
+          "duration_minutes": 300,
+          "day_type": "weekday",
+          "start_time": "17:30",
+          "end_time": "22:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 1100,
+          "duration_minutes": 300,
+          "day_type": "weekday",
+          "start_time": "17:30",
+          "end_time": "22:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 1100,
+          "duration_minutes": 300,
+          "day_type": "weekday",
+          "start_time": "17:30",
+          "end_time": "22:00"
+        },
+        {
+          "rate_type": "base",
+          "price_yen": 1100,
+          "duration_minutes": 300,
+          "day_type": "holiday",
+          "start_time": "17:30",
+          "end_time": "22:00"
+        }
+      ],
+      "notes": {
+        "ai": true,
+        "en": [
+          "Reservations must be made via the 'Toku P' parking service website."
+        ],
+        "jp": [
+          "駐車場予約サービス「特P」のサイトよりご予約ください。"
+        ]
+      },
+      "source_evidence": {
+        "closed_days": "なし\n※詳細は備考のURLのリンク先をご確認ください。",
+        "opening_hours": "7:00〜13:00\n13:00〜17:30\n17:30〜22:00",
+        "prices": "7:00〜13:00：平日900円/6h　土曜1,100円/6h　日曜1,100円/6h　祝日1,100円/6h13:00〜17:30：平日1,000円/4h　土曜1,200円/4h　日曜1,200円/4h　祝日1,200円/4h17:30〜22:00：平日900円/5h　土曜1,100円/5h　日曜1,100円/5h　祝日1,100円/5h",
+        "vehicle_restrictions": "車室サイズ長さ: 400cm　幅: 210cm　高さ: 220cm※詳細は備考のURLのリンク先をご確認ください。",
+        "notes": "駐車場予約サービス「特P」のサイトよりご予約ください。https://toku-p.earth-car.com/parking-detail/310025267",
+        "operator": "株式会社アース・カー"
+      }
+    }
+  ]
+}
