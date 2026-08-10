@@ -223,6 +223,26 @@ def run_pipeline(
     + cache_result["data"]["missing"]
   )
 
+  cached_details_to_normalise = []
+
+  """Checking for fresh results with missing normalised files i.e. self-healing"""
+  for spot in cache_result["data"]["fresh"]:
+      detail_id = spot["detail_id"]
+
+      previous_normalised = jmpsa_storage.load_normalised_detail(
+          params["prefectural_id"],
+          detail_id,
+      )
+
+      if previous_normalised is None:
+          cached_parsed = jmpsa_storage.load_parsed_detail(
+              params["prefectural_id"],
+              detail_id,
+          )
+
+          if cached_parsed is not None:
+              cached_details_to_normalise.append(cached_parsed)
+
   if fetch_detail_pages:
     detail_fetch_result = fetch_details(
       spots_to_fetch,
@@ -244,7 +264,7 @@ def run_pipeline(
   If there are no changes, we can skip the normalisation step and save on expensive LLM calls. 
   """
   details_to_reuse = []
-  details_to_normalise = []
+  details_to_normalise = list(cached_details_to_normalise)
 
   for current_parsed_detail in parsed_details_result["data"]:
     detail_id = current_parsed_detail["detail_id"]
