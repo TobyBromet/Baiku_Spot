@@ -225,15 +225,59 @@ def run_pipeline(
   )
 
   parsed_details_result = parse_details(detail_fetch_result["data"])
+
+  """
+  Adding a simple checker to see if newly parsed records differ from existing records.
+  If there are no changes, we can skip the normalisation step and save on expensive LLM calls. 
+  """
+  details_to_reuse = []
+  details_to_normalise = []
+
+  for current_parsed_details in parsed_details_result["data"]:
+    detail_id = current_parsed_detail["detail_id"]
+
+    previous_parsed_detail = jmpsa_storage.load_parsed_detail(
+        params["prefectural_id"],
+        detail_id,
+    )
+
+    previous_normalised_detail = jmpsa_storage.load_normalised_detail(
+        params["prefectural_id"],
+        detail_id,
+    )
+
+    """
+    Checks if previous matches current record, and if there is a valid normalised detail.
+    """
+    if can_reuse_normalised_detail(
+        previous_parsed_detail,
+        current_parsed_detail,
+        previous_normalised_detail,
+    ):
+        details_to_reuse.append(
+            reuse_normalised_detail(
+                previous_normalised_detail,
+                current_parsed_detail,
+            )
+        )
+    else:
+        details_to_normalise.append(current_parsed_detail)
+
   save_parsed_details_step(
     run_folder,
     params["prefectural_id"],
     parsed_details_result,
   )
+
+  save_reused_normalised_details_step(
+    run_folder,
+    params["prefectural_id"],
+    details_to_reuse,
+)
   normalise_and_save_details_step(
     run_folder,
     params["prefectural_id"],
-    parsed_details_result,
+    details_to_normalise,
   )
 
   enriched_result = enrich_run_records(run_folder)

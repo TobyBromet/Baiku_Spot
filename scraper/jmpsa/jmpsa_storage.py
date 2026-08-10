@@ -296,6 +296,33 @@ def update_manifest(path, manifest_update):
 
     print("Manifest updated!\n")
 
+ def load_parsed_detail(prefectural_id, detail_id):
+    file_path = (
+        JMPSA_OUTPUT_DIRECTORY
+        / "parsed_details"
+        / f"area{prefectural_id}"
+        / f"{detail_id}.json"
+    )
+
+    if not file_path.is_file():
+        return None
+    with open(file_path, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+    def load_storage_enriched_detail(prefectural_id, detail_id):
+        (prefectural_id, detail_id):
+    file_path = (
+        JMPSA_OUTPUT_DIRECTORY
+        / "normalised_details"
+        / f"area{prefectural_id}"
+        / f"{detail_id}.json"
+    )
+
+    if not file_path.is_file():
+        return None
+    with open(file_path, "r", encoding="utf-8") as file:
+        return json.load(file)
+
 
 example_manifest = {
   "run_id": "2026-07-07_192640_tokyo_suginami_test_temporary",
