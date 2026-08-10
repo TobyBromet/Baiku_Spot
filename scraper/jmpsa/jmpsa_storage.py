@@ -296,7 +296,7 @@ def update_manifest(path, manifest_update):
 
     print("Manifest updated!\n")
 
- def load_parsed_detail(prefectural_id, detail_id):
+def load_parsed_detail(prefectural_id, detail_id):
     file_path = (
         JMPSA_OUTPUT_DIRECTORY
         / "parsed_details"
@@ -309,8 +309,7 @@ def update_manifest(path, manifest_update):
     with open(file_path, "r", encoding="utf-8") as file:
         return json.load(file)
 
-    def load_storage_enriched_detail(prefectural_id, detail_id):
-        (prefectural_id, detail_id):
+def load_normalised_detail(prefectural_id, detail_id):
     file_path = (
         JMPSA_OUTPUT_DIRECTORY
         / "normalised_details"

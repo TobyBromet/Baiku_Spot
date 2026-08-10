@@ -6,6 +6,8 @@ from .jmpsa_detail_parser import parse_details
 from .jmpsa_enricher import enrich_run_records
 from .jmpsa_normaliser import normalise_parsed_details
 from .jmpsa_transformer import transform_batch
+from .jmpsa_recycle import reuse_normalised_detail
+from .jmpsa_recycle import can_reuse_normalised_detail
 
 
 DEFAULT_REQUEST_LIMIT = 100000
@@ -75,25 +77,36 @@ def save_parsed_details_step(
   jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
   return save_result
 
-
 def normalise_and_save_details_step(
     run_folder,
     prefectural_id,
-    parsed_details_result,
-):
-  """Normalise only the detail pages freshly parsed during this run."""
-  normalised_result = normalise_parsed_details(parsed_details_result["data"])
-  jmpsa_storage.update_manifest(
-    run_folder,
-    normalised_result["manifest_update"],
-  )
+    parsed_details,
+    reused_records,
+  ):
+  """Normalise changed details and save them with reused cache records."""
+  normalised_result = normalise_parsed_details(parsed_details)
+
+  records_to_save = reused_records + normalised_result["data"]
 
   save_result = jmpsa_storage.save_normalised_details(
     prefectural_id,
-    normalised_result["data"],
+    records_to_save,
   )
-  jmpsa_storage.update_manifest(run_folder, save_result["manifest_update"])
-  return normalised_result
+
+  manifest_update = {
+    **save_result["manifest_update"],
+    "counts": {
+      **normalised_result["manifest_update"]["counts"],
+      **save_result["manifest_update"]["counts"],
+      "normalised_details_reused": len(reused_records),
+    },
+  }
+  jmpsa_storage.update_manifest(run_folder, manifest_update)
+
+  return {
+    "data": records_to_save,
+    "manifest_update": manifest_update,
+  }
 
 
 def save_check_detail_step(run_folder, check_result):
@@ -233,7 +246,7 @@ def run_pipeline(
   details_to_reuse = []
   details_to_normalise = []
 
-  for current_parsed_details in parsed_details_result["data"]:
+  for current_parsed_detail in parsed_details_result["data"]:
     detail_id = current_parsed_detail["detail_id"]
 
     previous_parsed_detail = jmpsa_storage.load_parsed_detail(
@@ -269,15 +282,11 @@ def run_pipeline(
     parsed_details_result,
   )
 
-  save_reused_normalised_details_step(
-    run_folder,
-    params["prefectural_id"],
-    details_to_reuse,
-)
   normalise_and_save_details_step(
     run_folder,
     params["prefectural_id"],
     details_to_normalise,
+    details_to_reuse,
   )
 
   enriched_result = enrich_run_records(run_folder)
